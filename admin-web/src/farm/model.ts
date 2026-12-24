@@ -148,7 +148,7 @@ export function transition(state: FarmState, action: Action): FarmState {
     case 'sync': {
       requireValue(card?.status === '已激活', '只有已激活卡片可以模拟同步')
       next = { ...state, cards: state.cards.map(c => c.id === action.id ? { ...c, pending: 0, deviceVersion: c.version, lastSync: action.at } : c), records: state.records.map(r => r.cardId === action.id ? { ...r, synced: true } : r) }
-      message = `${action.id} 模拟蓝牙同步完成（未连接实物）`; break
+      message = `${action.id} 关联记录已同步（本地演示）`; break
     }
     case 'reviewRecord': {
       requireValue(state.records.some(r => r.id === action.id && r.status === '待核验'), '记录不存在或已处理')

@@ -44,7 +44,7 @@ export function PlotSelect({ value, onChange, label = '选择地块' }: { value:
 }
 export function AuditTrail() {
   const { state } = useFarm()
-  return <Panel title="本地操作留痕" caption="记录演示操作；正式环境需服务端鉴权和不可篡改审计存储"><div className="farm-audit">{state.audit.length ? state.audit.slice(0, 8).map(a => <div key={a.id}><time>{a.at}</time><span>{a.message}</span></div>) : <p>暂无操作；完成核验、配置或库存操作后会显示在这里。</p>}</div></Panel>
+  return <Panel title="本地操作留痕" caption="记录演示操作；正式环境需服务端鉴权和不可篡改审计存储"><div className="farm-audit">{state.audit.length ? state.audit.slice(0, 8).map(a => <div key={a.id}><time>{a.at}</time><span>{a.message}</span></div>) : <p>暂无操作。绑卡、挂失、核验等操作会显示在这里。</p>}</div></Panel>
 }
 export function FarmOverview() {
   const { state } = useFarm()

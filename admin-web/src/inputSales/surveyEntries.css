@@ -1,0 +1,37 @@
+.survey .sv-entry,.survey .sv-source{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;margin:0;padding:0;border:0}
+.survey .sv-source,.survey .sv-evidence{background:#f2f6ef;border:1px solid #d5e1d3;border-radius:12px;padding:14px;color:var(--pine);overflow-wrap:anywhere}
+.survey .sv-source{gap:9px}
+.survey .sv-source label,.survey .sv-evidence{font-size:14px}
+.survey .sv-source select{margin-top:4px;text-overflow:ellipsis}
+.survey .sv-share,.survey .sv-evidence>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:5px;font-size:14px}
+.survey .sv-evidence summary{font-weight:600;cursor:pointer}
+.survey .sv-evidence small{margin-top:10px}
+.survey .sv-share button{flex:none;min-height:40px}
+.survey .sv-entry small b{color:var(--pine)}
+.survey .sv-attention{color:#93461d;background:#fff5e6;border-radius:9px;padding:10px}
+.survey .sv-flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--soft);border-radius:10px;padding:12px 16px;margin:14px 0;color:var(--pine);font-size:14px}
+.survey .is-form,.survey .is-fields{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.survey .is-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.survey .sv-item>div,.survey .sv-item>div button{overflow-wrap:anywhere;max-width:100%}
+.survey .is-modal{overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:600px){
+ .survey .is-modal{max-width:96vw;max-height:94dvh;margin:auto}
+ .survey .sv-source{padding:11px}
+ .survey .is-form input,.survey .is-form select{font-size:16px}
+ .survey .is-title{flex-wrap:wrap;padding:12px 0;gap:7px}
+ .survey .is-form button,.survey .sv-item button{min-height:42px}
+ .survey .sv-actions{justify-content:space-between}
+ .survey .is-fields{gap:10px}
+}
+@media(max-width:355px){
+ .survey .is-head .is-logo img{width:80px}
+ .survey .is-head .is-logo b{font-size:13px}
+ .survey .is-head button{font-size:14px;gap:3px}
+ .survey .is-title h1{font-size:17px}
+ .survey .is-fields{grid-template-columns:minmax(0,1fr)}
+}
+
+.survey .sv-entry-header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.survey .sv-entry-header button{font-size:13px;color:var(--pine)}
+.survey .sv-share small span,.survey .sv-evidence>div b{white-space:nowrap}
+.survey .sv-evidence>div{flex-wrap:wrap}

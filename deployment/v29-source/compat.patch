@@ -1,0 +1,61 @@
+--- a/src/main/java/cn/fuan/platform/FieldVisitController.java
++++ b/src/main/java/cn/fuan/platform/FieldVisitController.java
+@@ -181,8 +181,9 @@
+         return ApiSupport.envelope(projectRule(saved.getFirst()),request);
+     }
+
++    // 已上线库仅允许读取账号，事务锁保护可变的业务身份。账号启用状态仍由同一查询检查。
+     private void validateHandler(String center,String id) {
+-        if(db.queryForList("SELECT i.id "+HANDLER_JOIN+" AND i.id=? FOR SHARE OF i,a",String.class,center,id).isEmpty())
++        if(db.queryForList("SELECT i.id "+HANDLER_JOIN+" AND i.id=? FOR SHARE OF i",String.class,center,id).isEmpty())
+             throw ApiError.invalid("请选用本中心已批准的服务身份");
+     }
+
+@@ -198,7 +199,7 @@
+             JOIN xq_identities i ON i.id=g.assignee_id AND i.center_id=g.center_id
+             JOIN xq_accounts a ON a.id=i.account_id AND a.status='active'
+             WHERE g.enabled AND o.role_id IN ('farmer','cooperative') AND o.status='approved' AND i.status='approved' AND
+-            """+HANDLER_ROLE+" FOR SHARE OF o,oa,i,a",center,subject,obs.plotId(),obs.deviceId());
++            """+HANDLER_ROLE+" FOR SHARE OF o,i",center,subject,obs.plotId(),obs.deviceId());
+         if(active.isEmpty()) return null;
+         var rule=active.getFirst();
+         db.update("INSERT INTO xq_field_visit_rule_matches(visit_id,rule_id,rule_version) VALUES(?,?,?)",
+--- a/src/main/java/cn/fuan/platform/TrackerCredentialController.java
++++ b/src/main/java/cn/fuan/platform/TrackerCredentialController.java
+@@ -114,6 +114,7 @@
+
+     private record Scope(String plot,String device,String subject,int credential,int tracker,boolean sensor,Actor issuer) {}
+
++    // 已上线库仅允许读取账号，事务锁保护可变的业务身份。账号启用状态仍由同一查询检查。
+     private Scope authenticate(HttpServletRequest request) {
+         String token=AccessFilter.token(request);
+         if(token==null || !token.matches("xqt_[A-Za-z0-9_-]{43}")) throw unauthorized();
+@@ -134,7 +135,7 @@
+             JOIN LATERAL (SELECT version,enabled,flow_sensor FROM xq_plot_trackers
+                 WHERE plot_id=c.plot_id AND device_id=c.device_id ORDER BY version DESC LIMIT 1) tracker ON tracker.enabled
+             WHERE c.token_hash=? AND
+-            """+ACTIVE+" FOR SHARE OF i,a",plot,device,hash);
++            """+ACTIVE+" FOR SHARE OF i",plot,device,hash);
+         if(valid.isEmpty()) throw unauthorized();
+         var row=valid.getFirst();
+         // 审计归属签发机构，身份只在本事务内用于写入该地块线索，不写入用户会话。
+--- a/src/main/java/cn/fuan/platform/ProductionWeb.java
++++ b/src/main/java/cn/fuan/platform/ProductionWeb.java
+@@ -13,7 +13,7 @@
+ @Configuration @Profile("production")
+ public class ProductionWeb implements WebMvcConfigurer {
+     private final Path web;
+-    public ProductionWeb(@Value("${XQ_WEB_ROOT:./web}") String path){web=Path.of(path).toAbsolutePath().normalize();}
++    public ProductionWeb(@Value("${XQ_WEB_ROOT:/opt/xq/web}") String path){web=Path.of(path).toAbsolutePath().normalize();}
+     @Override public void addResourceHandlers(ResourceHandlerRegistry registry) {
+         if(!Files.isRegularFile(web.resolve("index.html")))throw new IllegalStateException("XQ_WEB_ROOT 缺少前端构建产物");
+         registry.addResourceHandler("/**").addResourceLocations(web.toUri().toString()).resourceChain(false)
+@@ -35,7 +35,7 @@
+         AccessFilter.actor(req);
+         return ApiSupport.envelope(Map.of("key",key),req);
+     }
+-    @GetMapping(value="/",produces="text/html") public Resource index(@Value("${XQ_WEB_ROOT:./web}")String path){
++    @GetMapping(value="/",produces="text/html") public Resource index(@Value("${XQ_WEB_ROOT:/opt/xq/web}")String path){
+         return new org.springframework.core.io.FileSystemResource(Path.of(path,"index.html"));
+     }
+ }

@@ -1,8 +1,41 @@
 <view class="page"><block wx:if="{{context}}">
- <text class="small">{{context.identity.org}}</text><text class="title">{{headline}}</text><view class="intro">一次登录，多种身份。按业务分组，不再重复建后台。</view>
+ <text class="small">{{context.identity.org}}</text><text class="title">{{headline}}</text><view class="intro">切换身份，可查看对应主体的作业和服务。</view>
  <identity-switcher context="{{context}}" bindchange="switchChanged"/>
- <button wx:if="{{cards}}" class="card-entry" bindtap="openCards"><view class="entry-heading">我的农事卡<view class="chevron white-chevron"/></view><view class="small">办卡、补卡均100元；农户平台服务免费。</view></button>
+ <view class="xq-directory">
+  <view class="xq-group"><text>农事服务</text><button bindtap="openServices">全部服务 <view class="chevron"/></button></view>
+  <view class="xq-entries">
+   <button wx:for="{{serviceMenu}}" wx:key="id" data-id="{{item.id}}" bindtap="openService" class="xq-entry xq-{{item.id}}">
+    <image class="xq-symbol" mode="aspectFit" src="{{item.icon}}"/>
+    <view class="xq-item-copy"><view>{{item.title}}</view><view wx:if="{{item.sub}}" class="xq-desc">{{item.id==='records' && pendingCount ? pendingCount+' 条待处理' : item.sub}}</view></view>
+    <view wx:if="{{item.id==='standards'}}" class="chevron"/>
+   </button>
+  </view>
+  <view class="xq-group"><text>农产品供应链</text></view>
+  <button class="xq-entry xq-supply" bindtap="openService" data-id="supply">
+   <image class="xq-symbol" mode="aspectFit" src="/assets/配送.png"/>
+   <view class="xq-item-copy"><view>县域农产品供销信息共享</view><view class="xq-desc">供应 · 求购 · 批次与交付单</view></view>
+   <view class="chevron"/>
+  </button>
+ </view>
+ <view class="heading gap">身份工具</view>
  <block wx:for="{{groups}}" wx:key="title" wx:for-item="group"><view class="surface" wx:if="{{group.modules.length}}"><text class="heading">{{group.title}}</text><button wx:for="{{group.modules}}" wx:key="id" data-id="{{item.id}}" class="row" bindtap="openModule"><text>{{item.title}}</text><view class="chevron"/></button></view></block>
  <button wx:if="{{context.identity.role === 'consumer'}}" class="primary gap" bindtap="goFarm">浏览乡桥农场</button>
- </block><view wx:else class="empty"><text class="title">一次登录，多种身份。</text><view class="muted intro">种植户也能是农服队。切换主体与身份，无需重新登录。</view><button class="primary" bindtap="login">进入演示账号</button><view class="note">真实微信登录与服务端授权待接入。</view></view>
+ </block><view wx:else class="empty"><text class="title">一次登录，多种身份。</text><view class="muted intro">种植户也能是农服队。切换主体与身份，无需重新登录。</view><button class="primary" bindtap="login">进入演示账号</button><view class="note">真实微信登录与服务端授权待接入。</view>
+ <view class="xq-directory">
+  <view class="xq-group"><text>农事服务</text><button bindtap="openServices">全部服务 <view class="chevron"/></button></view>
+  <view class="xq-entries">
+   <button wx:for="{{serviceMenu}}" wx:key="id" data-id="{{item.id}}" bindtap="openService" class="xq-entry xq-{{item.id}}">
+    <image class="xq-symbol" mode="aspectFit" src="{{item.icon}}"/>
+    <view class="xq-item-copy"><view>{{item.title}}</view><view wx:if="{{item.sub}}" class="xq-desc">{{item.id==='records' && pendingCount ? pendingCount+' 条待处理' : item.sub}}</view></view>
+    <view wx:if="{{item.id==='standards'}}" class="chevron"/>
+   </button>
+  </view>
+  <view class="xq-group"><text>农产品供应链</text></view>
+  <button class="xq-entry xq-supply" bindtap="openService" data-id="supply">
+   <image class="xq-symbol" mode="aspectFit" src="/assets/配送.png"/>
+   <view class="xq-item-copy"><view>县域农产品供销信息共享</view><view class="xq-desc">供应 · 求购 · 批次与交付单</view></view>
+   <view class="chevron"/>
+  </button>
+ </view>
+</view>
  <button class="secondary" bindtap="help">帮助与呼叫中心</button><view class="demo-foot">交互演示 · 不接真实硬件、付款或合同</view></view>

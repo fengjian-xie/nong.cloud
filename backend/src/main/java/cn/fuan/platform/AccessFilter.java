@@ -53,7 +53,14 @@ public class AccessFilter extends OncePerRequestFilter {
             String path=request.getRequestURI();
             boolean publicPath=path.equals("/api/v1/health") || path.equals("/api/v1/auth/local-register") || path.equals("/api/v1/auth/password/login") || path.equals("/api/v1/auth/wechat/login") || path.startsWith("/api/v1/public/");
             if(!path.startsWith("/api/v1/")) { chain.doFilter(request,response); return; }
-            if(!publicPath) {
+            // 设备只允许专用凭证进入上报与心跳接口。数据库校验与写入在同一事务内完成。
+            boolean deviceReport=Set.of("/api/v1/device/trackers/report","/api/v1/device/trackers/heartbeat")
+                    .contains(path) && request.getMethod().equals("POST");
+            if(deviceReport) {
+                String authz=request.getHeader("Authorization");
+                if(origin!=null || request.getHeader("Cookie")!=null || authz==null || !authz.matches("Bearer xqt_[A-Za-z0-9_-]{43}"))
+                    throw TrackerCredentialController.unauthorized();
+            } else if(!publicPath) {
                 String token=token(request); AuthService.Actor actor=auth.resolve(token);request.setAttribute("actor",actor);
                 String expected=request.getHeader("X-XQ-Identity");
                 if(expected!=null&&!expected.equals(actor.identityId())&&!path.equals("/api/v1/users/me")&&!path.equals("/api/v1/auth/logout")&&!path.matches("/api/v1/identities/[^/]+/switch"))

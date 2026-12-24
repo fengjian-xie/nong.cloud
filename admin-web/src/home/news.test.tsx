@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import HomeSite from './HomeSite'
 afterEach(() => { cleanup(); localStorage.clear() })
 it('官网新闻可筛选、阅读全文，页脚三个账号入口无伪造链接', () => {
-  render(<MemoryRouter initialEntries={['/home-preview']}><HomeSite/></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/home-preview#news']}><HomeSite/></MemoryRouter>)
   const news = screen.getByRole('heading', { name: '乡桥新闻与动态。' }).closest('section')!
   expect(within(news).queryByText('福安葡萄试点建设思路（待审核示例）')).toBeNull()
   fireEvent.click(within(news).getByRole('button', { name: '服务公告' }))

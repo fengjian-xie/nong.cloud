@@ -1,0 +1,13 @@
+{$DOMAIN} {
+  encode zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Frame-Options SAMEORIGIN
+    -Server
+  }
+  request_body {
+    max_size 4MB
+  }
+  reverse_proxy api:8080
+}

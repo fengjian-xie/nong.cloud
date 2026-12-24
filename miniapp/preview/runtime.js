@@ -42,6 +42,8 @@
   const ok=document.createElement('button');ok.textContent='确定';ok.onclick=()=>close(true);actions.append(ok);dialog.append(actions);layer.replaceChildren(dialog)
  }
  window.wx={
+  isWebPreview:true,
+  pageScrollTo({scrollTop}){screen.scrollTop=scrollTop},
   request(options){const requested=new URL(options.url);if(requested.origin!=='http://127.0.0.1:8080'||!requested.pathname.startsWith('/api/v1/')){options.fail&&options.fail({errMsg:'预览只允许固定本地接口'});return}const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),options.timeout||15000);fetch(requested.pathname+requested.search,{method:options.method||'GET',headers:options.header,body:options.method&&options.method!=='GET'?JSON.stringify(options.data):undefined,signal:controller.signal,credentials:'omit'}).then(async result=>{options.success&&options.success({statusCode:result.status,data:await result.json()})}).catch(()=>options.fail&&options.fail({errMsg:'本地接口不可用'})).finally(()=>clearTimeout(timer))},
   login(options){options.fail&&options.fail({errMsg:'网页预览不能产生真实微信code，请在微信开发者工具中测试'})},
   getStorageSync(key){try{return JSON.parse(localStorage.getItem(key))??''}catch(e){return''}},
@@ -69,8 +71,105 @@
   return fragment
  }
  function parse(wxml){const doc=new DOMParser().parseFromString('<root xmlns:wx="urn:wx">'+wxml.replace(/\bwx:else(?=\s|>)/g,'wx:else=""').replace(/{{[\s\S]*?}}/g,expression=>expression.replace(/</g,'&lt;')).replace(/&(?!amp;|lt;|gt;|quot;|apos;)/g,'&amp;')+'</root>','application/xml');if(doc.querySelector('parsererror'))throw new Error(doc.querySelector('parsererror').textContent);return doc.documentElement}
+ // The desktop preview supports a numbered GCJ-02 grid offline. Only the two
+ // dedicated loopback preview services may provision a Tencent browser SDK.
+ let mapPromise
+ function mapSdk(){
+  if(location.protocol!=='http:' || !['127.0.0.1','localhost'].includes(location.hostname) || !['4329','4331'].includes(location.port))return Promise.resolve(null)
+  if(mapPromise)return mapPromise
+  mapPromise=fetch('/__xq-map',{mode:'same-origin',cache:'no-store',redirect:'error'})
+   .then(r=>r.ok?r.json():{}).then(({key})=>{
+    if(typeof key!=='string'||!key.trim())return null
+    return new Promise(resolve=>{
+     const script=document.createElement('script')
+     const timer=setTimeout(()=>{script.remove();resolve(null)},12000)
+     script.async=true
+     script.onload=()=>{clearTimeout(timer);resolve(window.TMap||null)}
+     script.onerror=()=>{clearTimeout(timer);script.remove();resolve(null)}
+     script.src='https://map.qq.com/api/gljs?v=1.exp&key='+encodeURIComponent(key)
+     document.head.append(script)
+    })
+   }).catch(()=>null)
+  return mapPromise
+ }
+ function mapGrid(host,send){
+  const ns='http://www.w3.org/2000/svg'
+  const svg=document.createElementNS(ns,'svg')
+  svg.setAttribute('viewBox','0 0 686 512')
+  svg.setAttribute('preserveAspectRatio','none')
+  svg.setAttribute('aria-label','GCJ-02 坐标网格，点击添加点')
+  svg.style.cssText='width:100%;height:100%;display:block;cursor:crosshair;background-color:#e9ede0;background-image:linear-gradient(#5a7c5620 1px,transparent 1px),linear-gradient(90deg,#5a7c5620 1px,transparent 1px);background-size:28px 28px'
+  host.replaceChildren(svg)
+  function shape(tag,attrs,txt){
+   const el=document.createElementNS(ns,tag)
+   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v)
+   if(txt)el.textContent=txt
+   svg.append(el)
+  }
+  return data=>{
+   const {center,zoom,boundary,track}=data
+   const dx=360/(256*2**zoom)*343,dy=dx*512/686*Math.max(.01,Math.cos(center.lat*Math.PI/180))
+   const xy=p=>[343+(p.lng-center.lng)*686/dx,256-(p.lat-center.lat)*512/dy]
+   svg.replaceChildren()
+   shape('text',{x:20,y:36,fill:'#49604a','font-size':24},'坐标网格 · 无地图底图')
+   shape('text',{x:664,y:36,fill:'#49604a','font-size':24,'text-anchor':'end'},'↑ 北')
+   shape('text',{x:20,y:490,fill:'#49604a','font-size':23},'中心 '+center.lng.toFixed(6)+' , '+center.lat.toFixed(6))
+   for(const list of [boundary,track]){
+    const trace=list===track,color=trace?'#B54215':'#233821'
+    const closed=!trace&&data.polygons.length
+    shape(closed?'polygon':'polyline',{points:list.map(xy).join(' '),fill:closed?'#32653336':'none',stroke:color,'stroke-width':5})
+    list.forEach((p,i)=>{
+     const [cx,cy]=xy(p)
+     shape('circle',{cx,cy,r:18,fill:color,stroke:'#fffaf0','stroke-width':3})
+     shape('text',{x:cx,y:cy+7,'text-anchor':'middle',fill:'#fffaf0','font-size':i>98?15:20},String(i+1))
+    })
+   }
+   svg.onclick=e=>{
+    const rect=svg.getBoundingClientRect()
+    send(center.lat+(.5-(e.clientY-rect.top)/rect.height)*dy,center.lng+((e.clientX-rect.left)/rect.width-.5)*dx)
+   }
+  }
+ }
+ function mapPreview(source,inst){
+  if(inst.previewMap){inst.previewMap.refresh();return inst.previewMap.host}
+  const host=document.createElement('div')
+  host.className=source.getAttribute('class')
+  host.id=source.getAttribute('id')
+  const send=(latitude,longitude)=>{if(page===inst)invoke(inst,source.getAttribute('bindtap'),event(host,{latitude,longitude}))}
+  let draw=mapGrid(host,send),map=null,closed=false
+  function destroy(){if(map)map.destroy();map=null}
+  const view=inst.previewMap={host,refresh(){draw(inst.data)},remove(){closed=true;destroy()}}
+  view.refresh()
+  mapSdk().then(sdk=>{
+   if(!sdk || closed || !host.isConnected || page!==inst)return
+   const ll=p=>new sdk.LatLng(p.lat,p.lng)
+   try{
+    const data=inst.data
+    host.replaceChildren()
+    map=new sdk.Map(host,{center:ll(data.center),zoom:data.zoom})
+    map.on('click',e=>{if(e.latLng)send(e.latLng.lat,e.latLng.lng)})
+    const area=new sdk.MultiPolygon({map,styles:{plot:new sdk.PolygonStyle({color:'rgba(64,118,60,.25)',borderColor:'#233821',borderWidth:3})},geometries:[]})
+    const lines=new sdk.MultiPolyline({map,styles:{edge:new sdk.PolylineStyle({color:'#233821',width:3}),trace:new sdk.PolylineStyle({color:'#bd4818',width:4})},geometries:[]})
+    const labels=new sdk.MultiLabel({map,styles:{edge:new sdk.LabelStyle({backgroundColor:'#233821',color:'#ffffff',size:12,padding:4}),trace:new sdk.LabelStyle({backgroundColor:'#bd4818',color:'#ffffff',size:12,padding:4})},geometries:[]})
+    let center,zoom,satellite=false
+    draw=d=>{
+     if(center!==d.center){center=d.center;map.setCenter(ll(center))}
+     if(zoom!==d.zoom){zoom=d.zoom;map.setZoom(zoom)}
+     if(satellite!==d.satellite){satellite=d.satellite;map.setBaseMap(satellite?{type:'satellite',features:['base','label']}:{type:'vector',features:['base','point','label']})}
+     const paths=d.boundary.map(ll)
+     area.setGeometries(d.polygons.length?[{id:'plot',styleId:'plot',paths}]:[])
+     lines.setGeometries([...(paths.length>1?[{id:'edge',styleId:'edge',paths}]:[]),...(d.track.length>1?[{id:'trace',styleId:'trace',paths:d.track.map(ll)}]:[])])
+     labels.setGeometries([d.boundary,d.track].flatMap((list,n)=>list.map((p,i)=>({id:n+'-'+i,styleId:n?'trace':'edge',position:ll(p),content:String(i+1)}))))
+    }
+    view.refresh()
+    inst.setData({gridOnly:false})
+   }catch(_){destroy();draw=mapGrid(host,send);view.refresh()}
+  })
+  return host
+ }
  function node(source,scope,inst){
   const tag=source.tagName
+  if(tag==='map')return mapPreview(source,inst)
   if(tag==='block')return children(source,scope,inst)
   if(tag==='identity-switcher'){
    let component=componentInstances.get('identity-switcher')
@@ -136,6 +235,8 @@
  function navigate(url){
   const parsed=new URL(url,'http://preview'), path=parsed.pathname.replace(/^\//,'')
   if(!config.pages.includes(path))throw new Error('页面未注册：'+path)
+  if(page && page.previewMap)page.previewMap.remove()
+  if(page && page.onUnload)page.onUnload()
   route=parsed.pathname+parsed.search;componentInstances.clear()
   let spec;new Function('Page','require','wx',files[path+'.js'])(s=>spec=s,n=>requireModule(resolve(path+'.js',n)),window.wx)
   page=instance(spec);page.path=path
@@ -149,16 +250,18 @@
  function sidebar(){
   const catalog=requireModule('utils/catalog.js'), session=requireModule('utils/session.js'), business=requireModule('utils/business-groups.js'), ctx=session.current()
   const roleLinks=document.getElementById('role-links');roleLinks.replaceChildren()
-  if(requireModule('utils/connection.js').enabled()) {roleChooser.update([], '',()=>{});const links=document.getElementById('module-links');links.replaceChildren();addLink(links,'数据库工作台',()=>wx.navigateTo({url:'/pages/connected/connected'}));addLink(links,'数据库登录',()=>wx.navigateTo({url:'/pages/login/login'}));return}
+  if(requireModule('utils/connection.js').enabled()) {roleChooser.update([], '',()=>{});const links=document.getElementById('module-links');links.replaceChildren();if(requireModule('utils/field-visits.js').canUse(ctx))addLink(links,'作业中心',()=>wx.navigateTo({url:'/pages/visits/visits'}));addLink(links,'数据库工作台',()=>wx.navigateTo({url:'/pages/connected/connected'}));addLink(links,'数据库登录',()=>wx.navigateTo({url:'/pages/login/login'}));return}
   function chooseIdentity(account,identity){const perform=()=>{if(!session.current()||session.current().account.id!==account.id)session.login(account.id);session.switchIdentity(identity.id);wx.switchTab({url:'/pages/workspace/workspace'})};if(ctx&&ctx.account.id!==account.id)wx.showModal({title:'切换演示账号',content:'只切换演示会话，各账号草稿独立保留。仅用于展示角色UI，不申请真实角色权限。',success:r=>{if(r.confirm)perform()}});else perform()}
   const choices=[]
   for(const account of catalog.accounts)for(const identity of account.identities){addLink(roleLinks,identity.label+' · '+account.name,()=>chooseIdentity(account,identity));choices.push({value:account.id+'|'+identity.id,label:identity.label+' · '+account.name})}
   roleChooser.update(choices,ctx?ctx.account.id+'|'+ctx.identity.id:'',next=>{const[accountId,identityId]=next.split('|'),account=catalog.accounts.find(a=>a.id===accountId),identity=account&&account.identities.find(i=>i.id===identityId);if(identity)chooseIdentity(account,identity)})
   const links=document.getElementById('module-links');links.replaceChildren()
-  if(ctx){if(catalog.hasCards(ctx.identity.role))addLink(links,'我的农事卡',()=>wx.navigateTo({url:'/pages/cards/cards'}));for(const group of business.groups(catalog.modules(ctx.identity.role))){const title=document.createElement('h2');title.textContent=group.title;links.append(title);for(const m of group.modules)addLink(links,m.title,()=>wx.navigateTo({url:business.route(m.id)}))}}
+  if(ctx){if(requireModule('utils/field-visits.js').canUse(ctx))addLink(links,'作业中心',()=>wx.navigateTo({url:'/pages/visits/visits'}));if(catalog.hasCards(ctx.identity.role))addLink(links,'我的农事卡',()=>wx.navigateTo({url:'/pages/cards/cards'}));for(const group of business.groups(catalog.modules(ctx.identity.role))){const title=document.createElement('h2');title.textContent=group.title;links.append(title);for(const m of group.modules)addLink(links,m.title,()=>wx.navigateTo({url:business.route(m.id)}))}}
   else addLink(links,'请先选择演示身份',()=>wx.navigateTo({url:'/pages/login/login'}))
  }
- for(const [title,url] of [['首页','/pages/index/index'],['工作台','/pages/workspace/workspace'],['乡桥农场','/pages/farm/farm'],['消息','/pages/message/message'],['我的','/pages/me/me'],['登录与身份选择','/pages/login/login'],['成员准入与申请','/pages/module/module?id=application']])addLink(document.getElementById('public-links'),title,()=>config.tabBar.list.some(item=>'/'+item.pagePath===url)?wx.switchTab({url}):wx.navigateTo({url}))
+ for(const [title,url] of [['首页','/pages/index/index'],['全部农事服务','/pages/services/services'],['县域农产品供销信息共享','/pages/services/services?view=supply'],['工作台','/pages/workspace/workspace'],['乡桥农场','/pages/farm/farm'],['消息','/pages/message/message'],['我的','/pages/me/me'],['登录与身份选择','/pages/login/login'],['成员准入与申请','/pages/module/module?id=application']])addLink(document.getElementById('public-links'),title,()=>config.tabBar.list.some(item=>'/'+item.pagePath===url)?wx.switchTab({url}):wx.navigateTo({url}))
  document.getElementById('back').onclick=()=>wx.navigateBack()
- navigate('/pages/index/index')
+ const entry = new URLSearchParams(location.search).get('entry')
+ const menuEntries = ['pages/services/services',...['dispatch','farm','crops','factors','standards','supply'].map(v=>'pages/services/services?view='+v),'pages/delivery/delivery','pages/visits/visits?view=trackers','pages/visits/visits','pages/fence/fence','pages/visits/visits?view=rules','pages/cards/cards','pages/workspace/workspace','pages/farm/farm','pages/value/value?view=passport','pages/value/value?view=calendar','pages/help/help']
+ navigate(menuEntries.includes(entry)?'/'+entry:'/pages/index/index')
 })().catch(error=>{document.getElementById('screen').textContent='原型加载失败：'+error.message;console.error(error)})

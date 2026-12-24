@@ -11,7 +11,7 @@ export const publicNewsPreviewKey = 'xiangqiao:public-news-preview:v1:fuan'
 // These are illustrative product notices, not invented operational achievements.
 export const initialNews: NewsArticle[] = [
   { id: 'news-record-system', title: '从一张农事卡，留下真实的生产过程', summary: '乡桥农事记录体系以少操作、可核验、可追溯为目标，让年长种植户也能参与生产记录。', category: '产品进展', date: '2026-10-06', status: '演示已发布', authorId: 'content-example', author: '乡桥内容编辑（示例）', revision: 1,
-    body: '乡桥规划通过农事记录卡采集开工、收工和A/B/C作业事件。作业按键可在官网或小程序配置，离线事件通过手机蓝牙同步，NFC用于授权关联服务记录。\n卡片仍处于概念与工程验证阶段，轻薄、定位、防水及续航均需通过样机验证。真实硬件采集与生产接口尚未接入，示意图不代表量产设备。\n乡桥农事记录核验不替代绿色食品等法定认证；以地块、原始记录、必要证据与独立验收为基础，逐步完善真实性。' },
+    body: '农户可在乡桥小程序中选择作业、登记开工和收工时间。农事卡用于识别身份，关联农资采购、农机农服和收购交接。\n小程序演示记录保存在本机。卡片为外观样稿，实际读卡及业务接口待接入。\n乡桥农事记录核验不替代绿色食品等法定认证；以地块、原始记录、必要证据与独立验收为基础，逐步完善真实性。' },
   { id: 'news-card-fees', title: '农户免平台服务费，农事卡按张收费', summary: '办卡、补卡均为100元/张。平台服务费、设备费用和实际产品或作业服务价款分别说明。', category: '服务公告', date: '2026-10-06', status: '演示已发布', authorId: 'content-example', author: '乡桥内容编辑（示例）', revision: 1,
     body: '按当前项目确定的收费口径，乡桥不向农户收取平台服务费，农事记录卡办卡100元/张、补卡100元/张。卡片费用不属于平台服务费。\n消费者认购不收平台服务费，实际产品价款另行约定。农资、农机、农服等实际交易或作业服务费用，应向用户单独说明。\n本页为收费口径的示例说明，不受理真实办卡、付款或退款；量产交付、具体协议与真实收款能力尚待接入。' },
   { id: 'news-help-center', title: '帮助中心筹备：让种植户与消费者找到支持', summary: '常见问题、分类求助、中心分派和跟进进入原型阶段；真实热线、坐席与工单服务待接入。', category: '中心动态', date: '2026-10-06', status: '演示已发布', authorId: 'content-example', author: '乡桥内容编辑（示例）', revision: 1,

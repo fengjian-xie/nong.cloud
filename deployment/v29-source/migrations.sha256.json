@@ -1,0 +1,118 @@
+[
+  {
+    "file": "V1__platform.sql",
+    "sha256": "9baded948f8290881006492e3b55914ca220e46d7af3292f2bea2edc286a8893"
+  },
+  {
+    "file": "V2__xiangqiao_domains.sql",
+    "sha256": "0887fda44093115f5bd84ac4c6512ef0f3b2d8613ffd7ad8240aa811b06c6d1d"
+  },
+  {
+    "file": "V3__permissions.sql",
+    "sha256": "0b5ef4d2d19047fbb0b611f95773f688641f38f0fb44cc79f6d77f1570e87e10"
+  },
+  {
+    "file": "V4__immutable_service_standards.sql",
+    "sha256": "b3970425a098c923af04c5c7aa6f507d0f7a2698d7ef9a87e8d574973ed3b981"
+  },
+  {
+    "file": "V5__append_only_evidence.sql",
+    "sha256": "fc0d4e1b0cad0a544c20d78320d97e0929349c55f1105a344355d15deafe4fae"
+  },
+  {
+    "file": "V6__scoped_pagination_indexes.sql",
+    "sha256": "583f24615fdecaad05e0c0802a7b9248f712841bab37d52c2436c485e256d485"
+  },
+  {
+    "file": "V7__card_software_lifecycle.sql",
+    "sha256": "90a490ab496538eed0f894b5c5a51739a634f5060de609f886a9c4a12e4a47b1"
+  },
+  {
+    "file": "V8__membership_trade_and_branches.sql",
+    "sha256": "75383ab35b3f716569155b0ef5e64442f8f549f051cb1836335664b9a67ff00c"
+  },
+  {
+    "file": "V9__withdrawal_evidence.sql",
+    "sha256": "c91faeabe1ae3f117285f6c4a60308d13251a8b037b7795dbdbe7d6c130497f4"
+  },
+  {
+    "file": "V10__production_role_permissions.sql",
+    "sha256": "9d3fb6ea7ce7d48eb7e03cbfdf847a9a6d90babf4ed85f75c8a29b456486b0d5"
+  },
+  {
+    "file": "V11__field_visits.sql",
+    "sha256": "4d009c8046652b1e138c2ce5ddd51899eacc09cda1eb0df397559c4040a1a41c"
+  },
+  {
+    "file": "V12__field_visit_rules.sql",
+    "sha256": "847c497a735b04f0b72a3471bb722e176d9fde9e962fd3dc9428c467f849da4c"
+  },
+  {
+    "file": "V13__plot_fences.sql",
+    "sha256": "9b2577d5527a7189231ab1cd80c801265032f5ba81492221ef0ce8d154ef6c9e"
+  },
+  {
+    "file": "V14__plot_trackers.sql",
+    "sha256": "eaf80a2daac631a71a33b03cb5a8b9656b40be6a7dee124f3335a415931a4754"
+  },
+  {
+    "file": "V15__tracker_credentials.sql",
+    "sha256": "297fea41fef4b8c29945d15138ca2235f7f7be25954b72d47cf17bfd021d1bb2"
+  },
+  {
+    "file": "V16__card_identifiers.sql",
+    "sha256": "c06d5cd4a0f7b7db3ecc24d0be538a9ef5e35058ae7423a52cb02ce2c74e888d"
+  },
+  {
+    "file": "V17__tracker_heartbeats.sql",
+    "sha256": "e6f7487ce3e432ce558f2b9fc8bba6cb32c1b98e05f8bb260804fe55a10de7a0"
+  },
+  {
+    "file": "V18__delivery_details.sql",
+    "sha256": "8f2b93fd4b9bcf3d314b75c04b07d89315930f92b16bbb457f3934c854110653"
+  },
+  {
+    "file": "V19__delivery_receipts.sql",
+    "sha256": "cba2609ce88d5ad4fbf8b510371cffc6d9c5d2ff793d9fae33636c3c29baef9e"
+  },
+  {
+    "file": "V20__card_tag_history.sql",
+    "sha256": "302c7dce66d1d55dee649103230265321805102100768f851687054ee20f710e"
+  },
+  {
+    "file": "V21__supply_listings.sql",
+    "sha256": "3dce312db57c647892dbbf4bb2d4fb019c7d4812b20319c1922ff22e05bfd65f"
+  },
+  {
+    "file": "V22__input_sales.sql",
+    "sha256": "fc2df7c06bd8ede928d9dc3d350bb9e93d69e723518612ef874c7580743304b4"
+  },
+  {
+    "file": "V23__input_catalog.sql",
+    "sha256": "b1e3e9e8470f69f952a532c69710764cf3f1b8ad9d7bcfea6fa501e24efdec40"
+  },
+  {
+    "file": "V24__input_sync.sql",
+    "sha256": "3c0bfb12f1289cf05d0514e5a909ec2141ce6e780cff3c32b8bc5e878c40c524"
+  },
+  {
+    "file": "V25__cost_survey.sql",
+    "sha256": "107afe60b4b3a623b66cfdfc0ed475769a637875549b59f82082994cfb17bb95"
+  },
+  {
+    "file": "V26__card_qr.sql",
+    "sha256": "dec53b9dff6dc80cdd6e2495a7bebe818101b8c32bcc95183237cd1214afb659"
+  },
+  {
+    "file": "V27__buyer_intakes.sql",
+    "sha256": "6f673f095b765326cf131e6de1ac992b31e77f4e3c7d361bbb1ffd665781bdb9"
+  },
+  {
+    "file": "V28__county_services.sql",
+    "sha256": "1e83413d4b03f7dbfbabf4745f47abcdb401e26024b82e3991d98577be6faf25"
+  },
+  {
+    "file": "V29__finance_desk.sql",
+    "sha256": "86c27c7b4fd0382529f63234efb757ecaa8a3e675c869591eb1ab62320fd7309"
+  }
+]

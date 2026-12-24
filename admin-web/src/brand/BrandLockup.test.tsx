@@ -9,10 +9,10 @@ import { BrandLockup, BrandMark } from './BrandLockup'
 
 afterEach(() => { cleanup(); vi.unstubAllEnvs() })
 
-describe('乡桥农业 VI V1.0', () => {
+describe('乡桥农业 VI 衔果版', () => {
   it('品牌组合不被产品名称替换', () => {
     render(<BrandLockup context="用户工作台" domain="work.nong.cloud"/>)
-    expect(screen.getByRole('img').getAttribute('alt')).toBe('乡桥农业 · 连接乡土，共享丰收')
+    expect(screen.getByRole('img').getAttribute('alt')).toBe('乡桥农业')
     expect(screen.getByText('用户工作台')).toBeTruthy()
     expect(screen.getByText('work.nong.cloud')).toBeTruthy()
     expect(screen.getByRole('img').getAttribute('src')).toContain('/brand/xiangqiao-vi-lockup.svg')
@@ -22,30 +22,17 @@ describe('乡桥农业 VI V1.0', () => {
     render(<BrandLockup reverse context="乡桥农事中心"/>)
     expect(screen.getByRole('img').getAttribute('src')).toBe('/brand-site/brand/xiangqiao-vi-lockup-reverse.svg')
   })
-  it('三笔乡严格使用手册中的路径、圆角和三种颜色', () => {
-    const { container } = render(<BrandMark/>)
-    const paths = [...container.querySelectorAll('path')]
-    expect(paths.map(p => p.getAttribute('d'))).toEqual(['M 90 25 L 42 80 L 118 44', 'M 120 47 L 52 112 L 150 70', 'M 150 69 L 62 144 L 178 96'])
-    expect(paths.map(p => p.getAttribute('stroke'))).toEqual(['#0F3D2E', '#3E9B5F', '#E8B54A'])
-    paths.forEach(p => { expect(p.getAttribute('stroke-width')).toBe('14'); expect(p.getAttribute('stroke-linecap')).toBe('round'); expect(p.getAttribute('stroke-linejoin')).toBe('round') })
-  })
-  it('反白版本保留金色第三笔', () => {
-    const { container } = render(<BrandMark reverse/>)
-    expect([...container.querySelectorAll('path')].map(p => p.getAttribute('stroke'))).toEqual(['#F4F2EA', '#F4F2EA', '#E8B54A'])
-    expect(reverseLockup).toContain('stroke="#E8B54A"')
-    expect(reverseLockup).not.toContain('stroke="#3E9B5F"')
-  })
-  it('网站图标和下载标志不再使用旧桥芽提案', () => {
-    expect(favicon.trim()).toBe(mark.trim())
-    expect(lockup).toContain('乡桥农业')
-    expect(lockup).toContain('连接乡土，共享丰收')
-    expect(lockup).not.toContain('乡桥农事中心')
-    expect(lockup).not.toMatch(/<script|<foreignObject|linearGradient|radialGradient/)
-  })
-  it('正色与反白下载素材同步新Slogan，不保留旧口号', () => {
-    for (const asset of [lockup, reverseLockup]) {
-      expect(asset).toContain('连接乡土，共享丰收')
-      expect(asset).not.toContain('持续创新，让农业更简单')
+  it('衔果图形和反白组合使用对应母版', () => {
+    const { container, rerender } = render(<BrandMark/>)
+    expect(container.querySelector('img')?.src).toContain('xiangqiao-vi-mark.svg')
+    rerender(<BrandMark reverse/>)
+    expect(container.querySelector('img')?.src).toContain('swallow-white.svg')
+    expect(favicon).toEqual(mark)
+    for (const asset of [mark, lockup]) {
+      expect(asset).toContain('#233821')
+      expect(asset).toContain('#CC5826')
     }
+    expect(reverseLockup).toContain('#FFFFFF')
+    expect(reverseLockup).not.toContain('#CC5826')
   })
 })

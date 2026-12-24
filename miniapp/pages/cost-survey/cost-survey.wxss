@@ -1,0 +1,29 @@
+.cs{padding-bottom:calc(64rpx + env(safe-area-inset-bottom));word-break:break-all}
+.cs-brand,.cs-row,.cs-opt,.cs-field,.cs-chips{display:flex;gap:16rpx;align-items:center}
+.cs-brand{font-weight:600;margin-bottom:30rpx}
+.cs-brand image{width:62rpx;height:62rpx;flex:none}
+.cs-meta{font-size:27rpx;line-height:1.65;color:#58634d;font-weight:400}
+.cs-row{justify-content:space-between}
+.cs .title{font-family:"Songti SC","Source Han Serif SC",serif;font-size:49rpx}
+.cs-link{min-height:88rpx;color:#345530;font-weight:600;flex:none;padding:0 10rpx}
+.cs-card{display:block;text-align:left;background:#fffef9;border-radius:22rpx;padding:28rpx;margin:24rpx 0 0;width:100%;border:1rpx solid #dddccb;line-height:1.55}
+.cs-title{font-size:36rpx;font-weight:650;margin-bottom:6rpx}
+.cs-chips{flex-wrap:wrap;margin-top:20rpx}
+.cs-tag{padding:5rpx 12rpx;border-radius:9rpx;color:#33572d;background:#e9f0df;font-size:26rpx;flex:none}
+.cs-tag.minor,.cs-info{background:#faebd0;color:#78420d}
+.cs-info{margin-top:22rpx;padding:18rpx 22rpx;line-height:1.65;border-radius:15rpx;font-size:28rpx}
+.cs-empty{margin-top:76rpx;text-align:center;font-size:34rpx}
+.cs-empty image{width:94rpx;height:94rpx;margin-bottom:12rpx}
+.cs-field{padding:8rpx 0}
+.cs-field>text{width:180rpx;flex:none}
+.cs-field picker,.cs-control{flex:1;min-width:0}
+.cs-control{border:2rpx solid #cbd2bd;border-radius:14rpx;padding:16rpx;height:88rpx;background:#fff}
+.cs-opt{align-items:flex-start;padding:16rpx 0 22rpx}
+.cs-opt checkbox{flex:none}
+.cs-opt+.cs-opt{border-top:1rpx solid #dce3d4;padding-top:24rpx}
+.cs .primary,.cs .secondary{font-size:32rpx;width:100%;padding:22rpx;min-height:96rpx}
+.cs .cs-warn{color:#9c3e1d;width:100%;margin-top:20rpx}
+.cs-summary{background:#274026;color:#fef3d8;padding:24rpx 28rpx;border-radius:18rpx;margin:22rpx 0;font-size:26rpx}
+.cs-total{font-size:50rpx;letter-spacing:1rpx;font-weight:650;color:#fff}
+.cs .kv text:first-child{color:#53634a;flex:none}
+.cs .kv text:last-child{font-weight:600;font-variant-numeric:tabular-nums}

@@ -1,0 +1,155 @@
+<view class="page ob">
+ <view class="ob-brand"><image mode="aspectFit" src="/assets/vi-mark.png"/><text>{{org || '乡桥农业'}}</text></view>
+ <block wx:if="{{stage==='blocked'}}">
+  <view class="ob-title">请核对身份</view>
+  <button class="primary gap" bindtap="workspace">返回工作台</button>
+ </block>
+ <block wx:elif="{{stage==='list'}}">
+  <view class="ob-flex"><view class="ob-title">{{buyer?'收购批次':'交售历史'}}</view><button class="ob-link" bindtap="reload" disabled="{{busy}}">刷新记录</button></view>
+  <button wx:if="{{buyer}}" class="ob-add" bindtap="newBatch" disabled="{{busy}}">
+   <view class="ob-plus">＋</view><view><view class="ob-h">登记收购批次</view><view>填写净重，再请交售人出示农事卡</view></view><view class="chevron"/>
+  </button>
+  <view wx:if="{{buyer}}" class="ob-tabs">
+   <button bindtap="filter" disabled="{{busy}}" data-key="pending" class="{{filter==='pending'?'chosen':''}}">待关联</button>
+   <button bindtap="filter" disabled="{{busy}}" data-key="linked" class="{{filter==='linked'?'chosen':''}}">已交售</button>
+  </view>
+  <view wx:else class="ob-help">仅展示本主体已确认的交售批次。点开批次，核对货物和对应的农事记录。</view>
+  <button class="ob-card" wx:for="{{rows}}" wx:key="id" data-key="{{item.id}}" bindtap="choose" disabled="{{busy}}">
+   <view class="ob-flex"><text class="ob-date">{{item.at}}</text><text class="ob-flag {{item.linked?'done':''}}">{{item.linked?'已交售':'待关联'}}</text></view>
+   <view class="ob-flex ob-spacer"><text class="ob-h">{{item.crop}} · {{item.variety}}</text><text class="ob-kg">{{item.kg}} 公斤</text></view>
+   <view class="ob-flex ob-meta"><text>{{item.grade}}</text><text>{{item.total}}</text></view>
+   <view wx:if="{{item.linked}}" class="ob-meta">{{item.plotName}}{{buyer?'':' · '+item.buyerName}}</view>
+   <view class="ob-flex ob-foot"><text>批号 {{item.orderNo}}</text><view class="chevron"/></view>
+  </button>
+  <view wx:if="{{!busy&&!rows.length&&!notice}}" class="ob-empty">
+   <image src="/assets/采收.png" mode="aspectFit"/>
+   <view class="ob-h">{{more?'本页暂无匹配批次':filter==='linked'?'暂无交售记录':'暂无待关联批次'}}</view>
+   <view class="ob-help">{{more?'可以查看更早的批次。':buyer?'请先登记收购批次，已登记的批次可刷新查看。':'收购商核对来源地块并确认交售后，记录会显示在这里。'}}</view>
+  </view>
+  <view wx:if="{{busy}}" class="ob-help gap">正在读取批次…</view>
+  <button wx:if="{{more}}" bindtap="more" class="secondary" disabled="{{busy}}">查看更早批次</button>
+ </block>
+ <block wx:elif="{{stage==='form'||stage==='verify'}}">
+  <view class="ob-flex"><view class="ob-title">{{stage==='form'?'登记批次':'核对批次'}}</view><button bindtap="reload" disabled="{{busy}}" class="ob-link">返回列表</button></view>
+  <block wx:if="{{stage==='form'}}">
+   <view class="ob-help">按本次过磅结果填写。一批货物对应一个来源地块。</view>
+   <view class="ob-card">
+    <label class="ob-label">收购批号</label>
+    <input class="input" value="{{form.orderNo}}" maxlength="80" placeholder="使用原始收购单号" data-key="orderNo" bindinput="edit"/>
+    <label class="ob-label">作物</label>
+    <input class="input" value="{{form.crop}}" maxlength="80" placeholder="与地块档案中的作物一致" data-key="crop" bindinput="edit"/>
+    <view class="ob-pair">
+     <view><label class="ob-label">品种</label><input class="input" value="{{form.variety}}" maxlength="80" placeholder="填写品种" data-key="variety" bindinput="edit"/></view>
+     <view><label class="ob-label">等级</label><input class="input" value="{{form.grade}}" maxlength="40" placeholder="填写等级" data-key="grade" bindinput="edit"/></view>
+    </view>
+    <view class="ob-pair">
+     <view><label class="ob-label">净重（公斤）</label><input class="input" type="digit" value="{{form.kg}}" maxlength="11" placeholder="可精确到克" data-key="kg" bindinput="edit"/></view>
+     <view><label class="ob-label">单价（元/公斤）</label><input class="input" type="digit" value="{{form.price}}" maxlength="10" placeholder="可留空" data-key="price" bindinput="edit"/></view>
+    </view>
+    <view class="ob-flex ob-foot"><text>本批金额</text><text class="ob-kg">{{estimate}}</text></view>
+   </view>
+   <view class="ob-card">
+    <label class="ob-label">收购日期与时间（北京时间）</label>
+    <view class="ob-pair">
+     <picker mode="date" value="{{form.date}}" end="{{today}}" data-key="date" bindchange="edit"><view class="input">{{form.date}}</view></picker>
+     <picker mode="time" value="{{form.time}}" data-key="time" bindchange="edit"><view class="input">{{form.time}}</view></picker>
+    </view>
+    <view class="ob-flex"><label class="ob-label">采收日期（选填）</label><button wx:if="{{form.harvestDate}}" bindtap="clearDate" class="ob-link">清除</button></view>
+    <picker mode="date" value="{{form.harvestDate||form.date}}" end="{{form.date}}" data-key="harvestDate" bindchange="edit"><view class="input">{{form.harvestDate||'选择已核实的采收日期'}}</view></picker>
+    <label class="ob-label">产地省份</label>
+    <picker mode="region" level="province" value="{{[form.provinceName]}}" bindchange="province"><view class="input">{{form.provinceName}}</view></picker>
+    <view class="ob-help">请选择当前县域中心所在省份。</view>
+   </view>
+  </block>
+  <block wx:else>
+   <view class="ob-card">
+    <view class="ob-h">{{form.crop}} · {{form.variety}} · {{form.grade}}</view>
+    <view class="ob-meta">收购批号 {{form.orderNo}}</view>
+    <view class="ob-line"><text>净重</text><text>{{form.kg}} 公斤</text></view>
+    <view class="ob-line"><text>单价</text><text>{{form.price?form.price+' 元/公斤':'未录价'}}</text></view>
+    <view class="ob-line"><text>本批金额</text><text class="ob-kg">{{estimate}}</text></view>
+    <view class="ob-line"><text>收购时间</text><text>{{form.date}} {{form.time}}</text></view>
+    <view class="ob-line"><text>采收日期</text><text>{{form.harvestDate||'待补充'}}</text></view>
+    <view class="ob-line"><text>省份</text><text>{{form.provinceName}}</text></view>
+   </view>
+   <view class="ob-help">登记后批号和重量将固定。请核实后再保存。</view>
+  </block>
+  <view wx:if="{{notice}}" class="ob-notice">{{notice}}</view>
+  <button wx:if="{{stage==='form'}}" class="primary gap" bindtap="prepare">核对批次</button>
+  <block wx:else>
+   <button class="primary gap" bindtap="save" disabled="{{busy}}" loading="{{busy}}">{{frozen?'重试同一批次':'确认登记'}}</button>
+   <button class="secondary" wx:if="{{!frozen}}" bindtap="change" disabled="{{busy}}">返回修改</button>
+  </block>
+ </block>
+ <block wx:elif="{{stage==='reading'||stage==='matching'}}">
+  <view class="ob-sensor">
+   <view class="ob-title">{{stage==='matching'?'正在匹配地块':mode==='nfc'?'请贴近手机背面':'请扫农事卡背码'}}</view>
+   <view class="ob-help">{{stage==='matching'?'正在核对本批作物与已核验地块。':mode==='nfc'?'请只拿一张农事卡，保持片刻。':'请将相机对准卡背的专用二维码。'}}</view>
+   <image mode="aspectFit" src="/assets/farm-card-front.png"/>
+   <view class="ob-help">卡面示意</view>
+  </view>
+  <view class="ob-card"><view class="ob-h">{{detail.crop}} · {{detail.kg}} 公斤</view><view class="ob-meta">批号 {{detail.orderNo}}</view></view>
+  <button class="secondary" bindtap="cancel">取消本次关联</button>
+ </block>
+ <block wx:elif="{{stage==='activity'}}">
+  <view class="ob-title">本批农事记录</view>
+  <view class="ob-card">
+   <view class="ob-h">{{activity.operation}}</view>
+   <view class="ob-meta">{{activity.at}} · {{activity.plotName}}</view>
+   <view class="ob-foot">{{activity.note}}</view>
+  </view>
+  <button class="secondary" bindtap="back">返回交售详情</button>
+ </block>
+ <block wx:else>
+  <view class="ob-flex">
+   <view class="ob-title">{{stage==='review'?'核对收购单':stage==='plots'?'确认来源地块':stage==='draft'?'一品一码备料':stage==='check'?'请核对原单':confirmed?'交售已同步':'交售详情'}}</view>
+   <button wx:if="{{stage!=='draft'&&stage!=='check'}}" class="ob-link" disabled="{{busy}}" bindtap="reload">返回列表</button>
+  </view>
+  <view wx:if="{{stage==='draft'}}" class="ob-notice">{{preview.provinceCode==='35'?'福建 · 备料草稿':'外省 · 备料草稿'}}，省级报送接口未启用。</view>
+  <view class="ob-card">
+   <view class="ob-flex"><text class="ob-h">{{detail.crop}} · {{detail.variety}}</text><text class="ob-kg">{{detail.kg}} 公斤</text></view>
+   <view class="ob-meta">{{detail.grade}} · 收购批号 {{detail.orderNo}}</view>
+   <view class="ob-line"><text>收购方</text><text>{{detail.buyerName}}</text></view>
+   <view class="ob-line"><text>收购时间</text><text>{{detail.at}}</text></view>
+   <view class="ob-line"><text>采收日期</text><text>{{detail.harvest||'待补充'}}</text></view>
+   <view class="ob-line"><text>单价</text><text>{{detail.price}}{{detail.price==='未录价'?'':' / 公斤'}}</text></view>
+   <view class="ob-line"><text>本批金额</text><text>{{detail.total}}</text></view>
+   <view class="ob-line" wx:if="{{detail.linked}}"><text>来源地块</text><text>{{detail.plotName}}</text></view>
+   <block wx:if="{{stage==='draft'}}">
+    <view class="ob-line"><text>交售方</text><text>{{preview.sellerName||'待补充'}}</text></view>
+    <view class="ob-line"><text>产地</text><text>{{preview.origin||'待补充'}}</text></view>
+    <view class="ob-line"><text>省级区划</text><text>{{preview.provinceCode}}</text></view>
+   </block>
+  </view>
+  <view wx:if="{{notice}}" class="ob-notice">{{notice}}</view>
+  <block wx:if="{{stage==='review'&&buyer}}">
+   <view class="ob-help">请先告知交售人，本次读卡用于核对已核验的来源地块，确认后将同步一条交售记录。</view>
+   <checkbox-group bindchange="consent"><label class="ob-consent"><checkbox value="ok" checked="{{agreed}}" color="#233821"/>已核对本批货物并征得交售人同意</label></checkbox-group>
+   <view class="ob-pair"><button class="primary" disabled="{{!agreed}}" bindtap="tap">碰农事卡</button><button class="secondary" disabled="{{!agreed}}" bindtap="scan">扫卡背码</button></view>
+  </block>
+  <block wx:elif="{{stage==='plots'&&buyer}}">
+   <view class="ob-help">请交售人确认这批货物来自哪一块地。确认后将写入该地块的交售记录。</view>
+   <button wx:for="{{plots}}" wx:key="id" class="ob-plot {{plotId===item.id?'picked':''}}" data-key="{{item.id}}" bindtap="choosePlot" disabled="{{busy}}">
+    <view><view class="ob-h">{{item.name}}</view><view class="ob-meta">{{item.crop}} · 已核验</view></view><view class="ob-dot"/>
+   </button>
+   <button class="primary gap" disabled="{{busy||!plotId}}" loading="{{busy}}" bindtap="link">确认地块并同步交售</button>
+   <button class="secondary" bindtap="cancel" disabled="{{busy}}">取消本次关联</button>
+  </block>
+  <block wx:elif="{{stage==='history'}}">
+   <view class="ob-help" wx:if="{{detail.activityId}}">本批交售已记入来源地块的农事记录。</view>
+   <button wx:if="{{canReadRecord&&detail.activityId}}" class="primary gap" bindtap="record" disabled="{{busy}}">查看本批农事记录</button>
+   <button class="{{buyer?'primary gap':'secondary'}}" disabled="{{busy}}" bindtap="draft">查看一品一码备料草稿</button>
+  </block>
+  <block wx:elif="{{stage==='draft'}}">
+   <view class="ob-card">
+    <view class="ob-h">资料核对</view>
+    <view wx:for="{{preview.missing}}" wx:key="*this" class="ob-help">待补充 · {{item}}</view>
+    <view class="ob-help" wx:if="{{!preview.missing.length}}">本批草稿暂未发现缺项。</view>
+    <view class="ob-help">仅供核对交售资料，尚未报送或取得官方追溯码。</view>
+   </view>
+   <button class="secondary" bindtap="back">返回交售详情</button>
+  </block>
+  <button wx:elif="{{stage==='check'}}" class="primary gap" bindtap="reload">刷新收购批次</button>
+ </block>
+ <view wx:if="{{notice&&(stage==='blocked'||stage==='list')}}" class="ob-notice">{{notice}}</view>
+</view>

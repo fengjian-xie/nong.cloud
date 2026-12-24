@@ -1,0 +1,70 @@
+name: xiangqiao
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: xiangqiao
+      POSTGRES_PASSWORD: ${DB_ROOT:?run init.py}
+      DB_APP: ${DB_APP:?run init.py}
+      DB_DDL: ${DB_DDL:?run init.py}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./initdb.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d xiangqiao"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  api:
+    image: eclipse-temurin:21-jre-jammy
+    restart: unless-stopped
+    read_only: true
+    user: "${APP_UID:-10001}:${APP_GID:-10001}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    working_dir: /opt/xq
+    command: ["java","-XX:MaxRAMPercentage=65","-jar","platform.jar"]
+    volumes:
+      - ./platform.jar:/opt/xq/platform.jar:ro
+      - ./web:/opt/xq/web:ro
+      - ./private:/opt/xq/private:ro
+    tmpfs: [/tmp]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      PORT: "8080"
+      SPRING_PROFILES_ACTIVE: production
+      XQ_LOCAL_BOOTSTRAP: "false"
+      XQ_VISIT_DEMO: "false"
+      XQ_COOKIE_SECURE: "true"
+      XQ_ALLOWED_ORIGINS: https://${DOMAIN:?run init.py}
+      XQ_INSTALL_FILE: /opt/xq/private/accounts.json
+      XQ_WEB_ROOT: /opt/xq/web
+      XQ_MAP_BROWSER_KEY: ${XQ_MAP_BROWSER_KEY:-}
+      WECHAT_APPID: ${WECHAT_APPID:-}
+      WECHAT_SECRET: ${WECHAT_SECRET:-}
+      DATABASE_URL: jdbc:postgresql://db:5432/${XQ_DATABASE:-xiangqiao}
+      DATABASE_USER: xq_app
+      DATABASE_PASSWORD: ${DB_APP}
+      FLYWAY_DATABASE_USER: xq_migrator
+      FLYWAY_DATABASE_PASSWORD: ${DB_DDL}
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - settings:/config
+    environment:
+      DOMAIN: ${DOMAIN}
+    depends_on: [api]
+volumes:
+  data:
+  certificates:
+  settings:

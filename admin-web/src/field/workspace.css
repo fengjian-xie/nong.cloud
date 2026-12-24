@@ -1,0 +1,57 @@
+.connected-page.cx-shell {--ink:#233821;--line:#d9decf;--cream:#f5f3e9;font-family:var(--vi-sans,"PingFang SC",sans-serif);padding:0 max(20px,calc((100vw - 1340px)/2)) 36px}
+.cx-shell>header {border-bottom:1px solid var(--line);padding:16px 0;gap:12px}
+.cx-shell .connected-account {margin:18px 0}
+.cx-shell .connected-account label {display:flex;align-items:center;gap:12px;white-space:nowrap}
+.cx-shell .connected-account select {max-width:350px}
+.cx-shell .connected-layout {grid-template-columns:185px minmax(0,1fr);gap:34px}
+.cx-shell .connected-layout>nav {gap:5px;min-width:0}
+.cx-shell .connected-layout>nav button {width:100%;border:0;background:transparent;display:flex;align-items:center;padding:10px 14px;min-height:40px;font-size:14px}
+.cx-shell .connected-layout>nav button:hover {background:#e1e8d7}
+.cx-shell .connected-layout>nav button[aria-current] {background:#233821;color:#fff}
+.cx-nav-group {display:grid;gap:2px}
+.cx-nav-group>strong {padding:14px 14px 6px;font-size:12px;color:#6b735e;letter-spacing:.08em}
+.cx-home>span,.cx-shell .cx-service {font-size:13px;color:#58644e}
+.cx-home>span:before {content:'';display:inline-block;background:#cc5826;width:8px;height:8px;border-radius:50%;margin-right:9px}
+.cx-shell .cx-home h1 {margin:6px 0 18px;font:900 clamp(30px,3vw,42px)/1.35 var(--vi-serif,"Songti SC",serif)}
+.cx-lines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cx-line {border-radius:16px;padding:clamp(22px,3vw,36px);overflow-wrap:anywhere}
+.cx-field {background:#233821;color:#fcf6e9}
+.cx-delivery {background:#fffdf5;border:1px solid #d9decf}
+.cx-line>div {display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}
+.cx-delivery>div svg {color:#be4e20}
+.cx-line h2 {font:900 clamp(28px,2.5vw,36px)/1.35 var(--vi-serif,"Songti SC",serif);margin:22px 0 8px;color:inherit}
+.cx-line p {font-size:14px;line-height:1.75;margin:0}
+.cx-shell .cx-line button {font-size:14px;font-weight:650;border:none;margin-top:20px;display:flex;align-items:center;gap:14px;min-height:42px}
+.cx-field button {background:#fcf6e9}
+.cx-shell .cx-delivery button {background:#233821;color:white}
+.cx-line ul,.cx-line .cx-empty {padding:16px 0 0;border-top:1px solid #a3a7905c;margin:26px 0 0;font-size:14px;line-height:2}
+.cx-line li {list-style:none}
+.cx-shell .cx-guidance {margin:18px 0 0;border:1px solid var(--line);border-radius:12px;padding:15px}
+.cx-shell .cx-guidance summary {cursor:pointer;font-size:14px}
+.cx-shell .connected-guidance {margin:16px 0 0}
+.cx-shell .cx-disclaimer {font-size:12px;line-height:1.7;color:#64705a;margin:18px 0}
+.cx-shell .connected-login h1 {font:900 30px/1.45 var(--vi-serif,"Songti SC",serif)}
+.cx-shell .connected-login p {font-size:14px;line-height:1.8;margin:0}
+.cx-shell .connected-diagnostics {margin:12px 0}
+.cx-shell .connected-title {gap:10px;flex-wrap:wrap}
+.cx-shell .connected-title h1 {margin-right:auto}
+.cx-shell .connected-title button {display:flex;gap:8px;align-items:center;font-size:14px}
+.cx-shell .connected-title .fv-fence-open {margin-left:0}
+@media(max-width:940px) {
+  .cx-shell .connected-layout {grid-template-columns:minmax(0,1fr);gap:20px}
+  .cx-shell .connected-layout>nav {display:flex;align-items:center;flex-flow:row nowrap;overflow:auto;gap:12px;padding:4px}
+  .cx-shell .connected-layout>nav button {width:auto;white-space:nowrap}
+  .cx-nav-group {display:flex;align-items:center;white-space:nowrap;gap:0;border-left:1px solid var(--line)}
+  .cx-nav-group>strong {padding:8px}
+  .cx-shell .connected-account {gap:10px;justify-content:space-between}
+}
+@media(max-width:680px){
+  .cx-lines {grid-template-columns:minmax(0,1fr)}
+  .cx-shell .connected-account label {order:3;width:100%;min-width:0}
+  .cx-shell .connected-account select {max-width:none}
+  .cx-shell>header .vi-lockup-image {width:138px;height:auto}
+  .cx-shell>header .connected-badge {font-size:11px}
+  .cx-shell .connected-account {margin-bottom:10px}
+  .cx-shell .connected-layout>nav {padding:0 0 6px}
+  .cx-shell .connected-account button {font-size:14px}
+}

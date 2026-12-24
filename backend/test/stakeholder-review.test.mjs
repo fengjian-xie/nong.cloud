@@ -20,13 +20,13 @@ before(async()=>{
  plot=await write('/plots',users.farmer,{name:'QA 撤回地块',areaMu:1.2,crop:'葡萄',address:'本地联调'});await write('/admin/plots/'+plot.id+'/verify',admin,{approved:true},1)
  standard=await write('/admin/service-standards',admin,{operation:'QA 巡田',criteria:'核对作业范围，独立验收；只作软件测试'})
 })
-test('role guidance is authenticated, identity-scoped and filtered by real permissions; supplier/government gaps stay explicit',async()=>{
+test('role guidance is authenticated, identity-scoped and filtered by real permissions; supplier scope and government gaps stay explicit',async()=>{
  assert.equal((await call('/work-guidance')).status,401)
  for(const [r,who]of Object.entries(users)){
   const g=await ok('/work-guidance?role=center_admin',{who}),spec=contract.objects['/work-guidance'];assert.deepEqual(Object.keys(g).sort(),Object.keys(spec.fields).sort());assert.equal(g.role,r);assert.equal(g.identityId,who.activeIdentityId);assert.equal(g.version,'stakeholder-v1');assert.ok(g.steps.every(s=>!['centers','merchants','settlements','standards'].includes(s.module)))
   assert.ok(g.fees.every(f=>Number.isSafeInteger(f.feeFen)));assert.ok(g.steps.every(s=>typeof s.detail==='string'));assert.ok(g.limits.some(s=>s.includes('政府数据授权')))
   if(r==='farmer')assert.deepEqual(g.fees.map(f=>f.feeFen),[0,10000]);else assert.deepEqual(g.fees,[])
-  if(r==='supplier'){assert.ok(g.checks.some(s=>s.includes('台账尚未接通')));assert.ok(!g.steps.some(s=>s.module==='records'||s.module==='orders'))}
+  if(r==='supplier'){assert.ok(g.checks.some(s=>s.includes('按条码与批号登记')));assert.ok(!g.steps.some(s=>s.module==='records'||s.module==='orders'))}
  }
  const catalog=await ok('/role-catalog',{who:users.farmer});assert.ok(!catalog.some(r=>r.id==='government'),'government access must not be manufactured via admin permissions')
 })

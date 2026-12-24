@@ -1,0 +1,12 @@
+.xqt{color:#223923;padding:15px 22px 16px;margin:0 0 16px;border:1px solid #d9decf;background:#f0f4e6;border-radius:14px;min-width:0}
+.xqt>div,.xqt a,.xqt button{display:flex;align-items:center;gap:7px}
+.xqt>div{justify-content:space-between}
+.xqt button{border:none;background:none;font-size:13px;color:#2d4e2a;cursor:pointer;padding:7px 0}
+.xqt h2{margin:0;font:800 20px/1.4 var(--vi-serif,"Songti SC",serif)}
+.xqt p{font-size:14px;margin:5px 0 0}
+.xqt nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px}
+.xqt a{background:#fffef9;color:#253b24;text-decoration:none;border-radius:7px;padding:12px 14px;font-size:15px}
+.xqt a:hover{box-shadow:0 0 0 1px #708f65}
+.xqt a strong{font-size:17px;margin-left:auto}
+.xqt a.attention{color:#9b3917}
+@media (max-width:600px){.xqt{padding:12px}.xqt a{padding:10px 12px}.xqt nav{gap:5px}}

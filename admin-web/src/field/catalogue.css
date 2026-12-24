@@ -1,0 +1,68 @@
+.cx-home,.sv-page {container:visits / inline-size;min-width:0;color:#233821}
+.sv-catalog {padding:20px 24px;border:1px solid #d9decf;border-radius:14px;margin-bottom:16px;background:#fffef9}
+.sv-catalog h2 {font:900 23px/1.4 var(--vi-serif,"Songti SC",serif);margin:0 0 14px}
+.sv-catalog>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.cx-home .sv-catalog button {display:grid;align-items:center;text-align:left;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;width:100%;border:none;border-top:1px solid #e6e6d9;background:none;color:#233821;font:inherit;cursor:pointer;border-radius:0;padding:16px 4px}
+.cx-home .sv-catalog button:disabled {cursor:not-allowed;opacity:.58}
+.cx-home .sv-catalog button:hover:not(:disabled) {color:#af451d}
+.sv-catalog strong,.sv-catalog small {display:block}
+.sv-catalog strong {font-size:17px;line-height:1.4}
+.cx-home .sv-catalog small {margin-top:5px;color:#58644e;font-size:13px;line-height:1.5}
+.cx-home .sv-supply {background:#233821;color:#fcf6e9}
+.cx-home .sv-supply button {border-top:1px solid #5b6d50;color:#fcf6e9;padding-bottom:4px}
+.cx-home .sv-supply button:hover:not(:disabled) {color:#ffc39b}
+.cx-home .sv-supply small {color:#e4e8d6}
+.cx-shell .cx-nav-group button {gap:9px;line-height:1.5}
+.cx-shell .cx-nav-group button svg {flex-shrink:0}
+.cx-shell .cx-nav-group button:disabled {cursor:not-allowed}
+.cx-shell .sv-subnav {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.cx-shell .sv-subnav button {font-size:14px;color:#233821;background:transparent;border:0;padding:9px 14px;border-radius:8px}
+.cx-shell .sv-subnav button:hover {background:#e7ebdb}
+.cx-shell .sv-subnav button[aria-pressed=true] {background:#233821;color:white}
+.sv-page .fv-top h1 {font-size:clamp(24px,3.7cqi,36px)}
+.sv-pair,.sv-market {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sv-pair>section,.sv-market>article,.sv-chart,.sv-single {padding:clamp(17px,2.8cqi,32px);border:1px solid #d9dece;border-radius:14px;background:#fffef9;overflow-wrap:anywhere}
+.sv-page h2 {font:900 22px/1.5 var(--vi-serif,"Songti SC",serif)}
+.sv-page p {font-size:14px;color:#58644e;line-height:1.8;margin:10px 0}
+.sv-page a {color:#994019;text-decoration:underline;text-underline-offset:4px}
+.sv-pair article,.sv-chart article {margin:16px 0 0;padding-top:18px;border-top:1px solid #e0e2d3}
+.sv-pair strong,.sv-pair small {display:block}
+.sv-page .sv-pair label,.sv-single label {display:grid;font-size:14px;gap:6px;margin:14px 0}
+.sv-page .sv-pair label.sv-check {display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #e0e2d3}
+.sv-check input {width:18px;height:18px;flex-shrink:0;accent-color:#233821}
+.sv-crop {background:#233821;color:#fcf6e9;padding:20px;border-radius:12px;margin:16px 0}
+.sv-page .sv-crop h2 {font-size:30px;margin-top:12px}
+.sv-page .sv-crop p {color:#f8f5dd}
+.sv-crop>span {font-size:13px}
+.sv-bar,.sv-legend,.sv-legend span {display:flex;align-items:center}
+.sv-bar {height:16px;border-radius:6px;overflow:hidden;background:#f0efe7;margin:14px 0}
+.sv-bar i {height:100%;background:#3e5d32}
+.sv-legend {flex-wrap:wrap;gap:8px 22px;font-size:13px;color:#58644e}
+.sv-legend span {gap:7px}
+.sv-legend span:before {content:"";width:9px;height:9px;background:#3e5d32;border-radius:2px}
+.sv-bar i:nth-child(2),.sv-legend span:nth-child(2):before {background:#cc5826}
+.sv-bar i:nth-child(3),.sv-legend span:nth-child(3):before {background:#b1af91}
+.sv-chart summary {cursor:pointer;font-size:14px;margin-top:14px}
+.sv-handoff {background:#233821;color:#fcf6e9;padding:16px 20px;border-radius:12px;margin:0 0 18px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.sv-page .sv-handoff small {display:block;margin-top:4px;color:#e4e8d6}
+.sv-page .sv-market h2 {margin-top:14px}
+.sv-market .sv-price {display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding:14px 0;border-block:1px solid #dedfce;margin:12px 0}
+.sv-price strong {font-size:20px}
+.sv-market .fv-between:last-child {margin-top:10px}
+.sv-preview {margin-top:24px}
+.sv-demo-card {padding-block:12px}
+.sv-demo-card .farm-card-flip {padding:0;background:none;border:none;display:block;max-width:100%}
+@container visits (max-width:640px) {
+  .sv-catalog>div,.sv-market,.sv-pair {grid-template-columns:minmax(0,1fr)}
+  .sv-catalog {padding:16px}
+  .cx-home .sv-catalog button {padding:14px 0;gap:10px}
+  .sv-catalog strong {font-size:16px}
+  .sv-page .fv-top h1 {font-size:clamp(20px,6.6cqi,28px)}
+}
+@media(min-width:941px){.connected-page.cx-shell .connected-layout{grid-template-columns:210px minmax(0,1fr)}}
+@media(max-width:940px){.cx-shell .sv-subnav {gap:4px;margin-bottom:16px}.cx-shell .sv-subnav button {padding:7px 10px}}
+@media(max-width:940px){
+  .cx-shell .connected-layout>nav {mask-image:linear-gradient(90deg,black 92%,transparent);padding-right:22px}
+  .cx-shell .connected-layout>nav>.cx-nav-group:last-child {margin-right:8px}
+}
+.sv-page .fv-toolbar .fv-tabs {max-width:100%;flex-wrap:wrap}

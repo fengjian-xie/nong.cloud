@@ -1,11 +1,23 @@
 import { platform } from '../platform'
 import { farmerFeePolicy } from '../pricing'
 
-export const homeTitle = '乡桥农事中心 · 让农事有记录，让好产品被看见'
-export const homeDescription = `乡桥农业有限公司，连接种植户、合作社、农服机构与采购商。以农事记录体系、产业服务协同、云农场与产销连接，扎根福安葡萄产业带。${farmerFeePolicy}`
+export const homeTitle = '县域农事与产地交付服务商 · 乡桥农业'
+export const homeDescription = `乡桥农业有限公司，连接种植户、合作社、农服机构与采购商。从田间农事、农资购货到产地收购、分级发运与交接验收，按批次留存记录。${farmerFeePolicy}`
 export const isHomeSiteHost = (hostname: string) => ['nong.cloud', 'www.nong.cloud'].includes(hostname.toLowerCase().replace(/\.$/, ''))
 export const isHomePreviewPath = (pathname: string) => pathname === '/home-preview' || pathname.startsWith('/home-preview/')
 export const homeAsset = (filename: string) => `${import.meta.env.BASE_URL}brand/${filename}`
+export type WorkTask = 'training' | 'finance' | 'repair' | 'rankings' | 'local-cost' | 'intakes' | 'delivery' | 'trace-draft' | 'cost-survey' | 'store-tap' | 'input-sales' | 'supply' | 'didi'
+export function workTask(view: WorkTask, preview = false) {
+  // 已联网的本机预览由同源工作台接管。正式入口不继承县域页的路径、参数或卡片片段。
+  if (preview && import.meta.env.VITE_DATA_MODE === 'backend') return '/?view=' + view
+  if (preview && view === 'delivery') return '/delivery?role=buyer'
+  if (preview && (view === 'didi' || view === 'supply')) return '/platform?view=' + view
+  return 'https://work.nong.cloud/?view=' + view
+}
+export function homeMount(pathname: string, base: string) {
+  const root = base.replace(/\/+$/, '')
+  return root && root.startsWith('/') && (pathname === root || pathname.startsWith(root + '/')) ? root : '/'
+}
 export const cloudFarmEntryReady = true
 export const workEntryReady = true
 export const platformEntries = [
@@ -18,9 +30,9 @@ export const platformEntries = [
 
 export const businesses = [
   {
-    name: '农事记录体系', title: '一张卡，记录一季耕耘。',
-    description: '按键记录作业，离线保存信息。规划通过GPS定位、蓝牙与NFC同步，让农事采集贴近农户习惯；A、B、C作业键可由合作社或子女在官网、小程序设置。',
-    status: '农事卡处于工程样机规划阶段，硬件能力以实测为准。',
+    name: '农事记录体系', title: '从田间采集，到业务交接。',
+    description: '电子围栏标记设备到访，流量传感器辅助判断是否出液。农事卡用于身份关联与业务交接，农资采购记录不能证明实际用药。',
+    status: '农事卡用于身份关联与授权交接，业务数据由交易双方核对确认。',
     image: 'fuan-vineyard.jpg', alt: '福安葡萄园大棚航拍，用户提供的产区资料照片',
     steps: ['作业采集', '地块档案', '记录核验', '产销连接'],
     detailTitle: '乡桥农事记录认证体系',
@@ -45,12 +57,12 @@ export const businesses = [
     detail: '消费者认购不收平台服务费，仍需支付产品价款；在种植户授权范围内，子女可以同步了解农事情况、讲述产地记录。摄像头展示与数据公开尊重生产者和入镜人员的隐私。',
   },
   {
-    name: '采购与库存共享', title: '好产品，遇见合适的采购商。',
-    description: '规划产品成熟一览图，让采购商了解哪里有货、什么时候成熟、预计规模多大。让分拣余货、不同等级产品与加工需求找到彼此。',
+    name: '产地交付', title: '收购有批号，交付有凭据。',
+    description: '收购商登记品种、等级和过磅净重，与交售人核对来源地块。发运时另选库存批次，记录件数与运单，到货后按实签收。',
     status: '供需信息服务、交易与收费规则尚未正式上线。',
     image: 'fuan-grapes.jpg', alt: '葡萄园中生长的紫色葡萄特写',
-    steps: ['成熟预估', '供需匹配', '库存共享', '采购协同'],
+    steps: ['收购登记', '核对地块', '分级发运', '交接验收'],
     detailTitle: '有依据的采购，更合理的定价',
-    detail: '采购信息服务探索会员或按条查看，具体收费另议；预计产量和生产成本仅供参考，不承诺保底收购价。乡桥也可向加入合作社的种植户收购产品，再组织销售，价格与履约责任另行约定。',
+    detail: '收购单记录交售双方核对的数量和价款。履约时如有短重、破损等异常，由收货方据实反馈。',
   },
 ] as const

@@ -9,7 +9,7 @@ export type SupportTicket = {
   description: string; status: TicketStatus; team: typeof teams[number]; reply: string; timeline: string[]
 }
 export const faqs = [
-  { title: '卡片没有网络，记录会丢吗？', answer: '目标方案为离线保存、手机蓝牙读取、服务器持久化后回执。当前没有真实硬件同步；办卡和补卡均100元。' },
+  { title: '用农事卡怎样记录作业？', answer: '可在“我的农事卡”查看作业线索，也可展开手动登记。设备回传和授权回访为流程示意。演示记录仅保存在当前设备，清理本地数据会丢失记录。' },
   { title: '既种地又提供农服，需要两个账号吗？', answer: '一次登录后切换已批准的主体与身份。添加角色、家庭代办分别审核；换身份不能验收自己的服务。' },
   { title: '作业、验收或收购发生争议怎么办？', answer: '关联地块、工单或批次，保留必要证据，交由有权限的人员独立复核。客服受理不等于验收通过、修改库存或退款。' },
   { title: '土壤或种植问题能找谁？', answer: '帮助中心转交农技人员或检测机构，结合实际资料确认；客服不自动开具施肥或用药方案。' },

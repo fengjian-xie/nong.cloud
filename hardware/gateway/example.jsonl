@@ -1,0 +1,4 @@
+{"type":"heartbeat","eventId":"example-heartbeat-001","tagId":"BLE-TOOL-01","tagBatteryPct":86}
+{"type":"point","tagId":"BLE-TOOL-01","coordinateSystem":"GCJ-02","lat":27.0003,"lng":119.0002,"at":"2026-12-24T10:03:00+08:00","ml":null,"tagBatteryPct":86}
+{"type":"point","tagId":"BLE-TOOL-01","coordinateSystem":"GCJ-02","lat":27.0007,"lng":119.0003,"at":"2026-12-24T10:05:00+08:00","ml":null,"tagBatteryPct":86}
+{"type":"end","tagId":"BLE-TOOL-01"}

@@ -20,7 +20,7 @@ export function VerificationPage() {
     <Panel title="地块记录核验进度" caption="规则结果与来源证据需由授权人员确认"><Table headers={['地块 / 农户', '产季版本', '当前缺项', '内部预检', '操作']}>{state.plots.map(p => { const issues = traceIssues(state, p.id); return <tr key={p.id}><td><strong>{p.name}</strong><small>{p.owner}</small></td><td>v{p.version} · {p.season}</td><td className="farm-wrap-cell">{issues.length ? issues.join('；') : '当前试点必填项齐备'}</td><td><Tag tone={issues.length ? 'amber' : 'green'}>{issues.length ? '待完善' : '可内部归档'}</Tag></td><td><div className="farm-actions"><Link className="farm-link" to={`/records?plot=${p.id}`}>记录核验</Link><Link className="farm-link" to="/trace">报送预检 →</Link></div></td></tr> })}</Table></Panel>
     <Panel title="体系控制点" caption="上线前需配套角色分权、服务端日志与定期抽查"><div className="farm-rules">{[
       ['01', '身份与授权', '农户绑定、合作社或子女代办、定位用途和共享范围独立确认。'],
-      ['02', '原始记录', 'GNSS精度、卡号、按键配置版本、设备事件序号与上传回执可追溯。'],
+      ['02', '原始记录', '按卡号和记录编号回查作业、时间、地块、定位精度和核验结果。'],
       ['03', '作物变更', '同时保留照片、视频和原因；提交与审核分权，旧档案不覆盖。'],
       ['04', '投入与机构证据', '农资购买不等于实际使用；土壤报告需核对采样链和机构来源。'],
       ['05', '抽查与异常', '定位错误、漏记、误按和内容争议允许纠偏，原始记录与处理说明同时保留。'],

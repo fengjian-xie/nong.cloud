@@ -1,0 +1,227 @@
+<view class="page field-visits">
+ <view wx:if="{{blocked}}" class="empty">
+  <view>{{error}}</view><button class="primary gap" bindtap="workspace">返回工作台</button>
+ </view>
+ <block wx:else>
+  <view class="fv-bar">
+   <text class="fv-org">{{org}} · {{role}}</text>
+   <text class="fv-mode">{{demo ? '本机演示' : '数据库联调'}}</text>
+  </view>
+  <view class="fv-nav" wx:if="{{view !== 'list'}}">
+   <button class="fv-link" bindtap="back" disabled="{{busy}}">{{focus && view !== 'detail' ? '‹ 返回详情' : '‹ 农事记录'}}</button>
+   <text class="fv-sub" wx:if="{{focus}}">{{focus.plotName}}</text>
+  </view>
+  <view wx:if="{{notice}}" class="fv-notice">{{notice}}</view>
+  <block wx:if="{{view === 'list'}}">
+   <view class="fv-summary">
+    <view class="fv-top"><text class="fv-title">田间作业</text><button bindtap="refresh" disabled="{{busy}}" class="fv-refresh">刷新</button></view>
+    <view class="fv-stats">
+     <button wx:for="{{stats}}" wx:key="id" data-id="{{item.id}}" bindtap="filter" class="fv-stat {{filter === item.id ? 'fv-active' : ''}}">
+      <view class="fv-count">{{item.count}}</view><view>{{item.label}}</view>
+     </button>
+    </view>
+   </view>
+   <view class="fv-top fv-tools">
+    <button wx:if="{{fenceAllowed}}" class="fv-tool" bindtap="openFence" disabled="{{busy}}">地块划界</button>
+    <button wx:if="{{fenceAllowed}}" class="fv-tool" bindtap="openTrackers" disabled="{{busy}}">定位器</button>
+    <button wx:if="{{deviceAllowed}}" class="fv-tool" bindtap="device" disabled="{{busy}}">设备模拟</button>
+    <button wx:if="{{ruleAllowed}}" class="fv-tool" bindtap="rules" disabled="{{busy}}">自动委托</button>
+    <button wx:if="{{recordAllowed}}" class="fv-tool" bindtap="records" disabled="{{busy}}">{{demo ? '手动登记' : '农事填报'}}</button>
+   </view>
+   <view class="fv-top fv-search">
+    <input class="input" placeholder="搜索地块、设备、负责人" bindinput="search" value="{{search}}" maxlength="80"/>
+    <picker class="fv-picker" range="{{statusLabels}}" value="{{status}}" bindchange="statusChanged"><view class="fv-picker-label">{{statusLabels[status]}} ﹀</view></picker>
+   </view>
+   <view class="fv-sub fv-hint" wx:if="{{filter === 'todo'}}">已授权，尚待指派或回访的线索。</view>
+   <view class="fv-sub fv-hint" wx:elif="{{filter === 'alert'}}">仅显示未授权、流量待核或回访信息不全的线索。</view>
+   <view class="fv-sub fv-hint" wx:elif="{{filter === 'records'}}">已核实、保留未知和已排除的线索{{demo ? '，以及本机手动记录' : ''}}。</view>
+   <view class="fv-sub fv-hint" wx:else>多段轨迹合并为一条线索。无出液自动排除，其他情况按授权回访。</view>
+   <button class="fv-row" wx:for="{{rows}}" wx:key="id" bindtap="open" data-id="{{item.id}}">
+    <view class="fv-top">
+     <text class="fv-strong">{{item.plotName}}</text><text class="fv-chip fv-{{item.status}}">{{item.label}}</text>
+    </view>
+    <view class="fv-sub">{{item.timeText}} · {{item.sourceText}}</view>
+    <view class="fv-top fv-tail"><text>{{item.segments}} 段轨迹 · {{item.flowText}}</text><text class="fv-flex">{{item.assigneeName || item.deviceId}}</text><view class="chevron"/></view>
+   </button>
+   <button wx:if="{{count > rows.length}}" class="secondary" bindtap="more">继续查看（{{count - rows.length}} 条）</button>
+   <view class="fv-row" wx:for="{{manual}}" wx:key="id">
+    <view class="fv-top"><text class="fv-strong">{{item.operation}} {{item.plot}}</text><text class="fv-chip">手动登记</text></view>
+    <view class="fv-sub">{{item.interval}}</view>
+   </view>
+   <view class="empty muted" wx:if="{{!busy && !error && !rows.length && !manual.length}}">当前身份在此范围暂无记录。</view>
+  </block>
+  <block wx:elif="{{view === 'detail'}}">
+   <view class="fv-summary">
+    <view class="fv-top"><text class="fv-title">{{focus.label}}</text><text class="fv-meta">{{focus.sourceText}}</text></view>
+    <view class="fv-info">{{focus.timeText}}</view>
+    <view class="fv-facts"><text>{{focus.deviceId}}</text><text>{{focus.segments}} 段轨迹</text><text>{{focus.flowText}}</text></view>
+   </view>
+   <view class="fv-reason">{{focus.reason}}</view>
+   <view class="fv-sub">设备、流量或购买记录只能提供线索。实际作业以核对结果为准。</view>
+   <view class="fv-section">
+    <view class="fv-top"><text class="fv-section-title">回访安排</text><text class="fv-sub">{{focus.consent ? '已授权' : '未授权'}}</text></view>
+    <view class="fv-helper">{{focus.assigneeName ? '负责人 · ' + focus.assigneeName : focus.assigneeId ? '经办身份失效，请重新委托' : focus.status === 'blocked' ? '本条仅本人可见，授权后可安排一人回访。' : '未指定负责人'}}</view>
+    <button class="primary" bindtap="consent" wx:if="{{focus.permit.consent && !focus.consent}}" disabled="{{busy}}">本人同意本次回访</button>
+    <button class="primary" bindtap="begin" data-action="resolve" wx:if="{{focus.permit.resolve}}" disabled="{{busy}}">回访补录</button>
+    <view class="fv-actions">
+     <button class="secondary" bindtap="begin" data-action="assign" wx:if="{{focus.permit.assign}}" disabled="{{busy}}">{{focus.assigneeId ? '改派回访人' : '指派回访人'}}</button>
+     <button class="secondary" bindtap="begin" data-action="voice" wx:if="{{focus.permit.voice}}" disabled="{{busy}}">语音回访模拟</button>
+     <button class="secondary" bindtap="begin" data-action="reopen" wx:if="{{focus.permit.reopen}}" disabled="{{busy}}">申请更正</button>
+    </view>
+    <button class="fv-revoke" bindtap="consent" wx:if="{{focus.permit.consent && focus.consent}}" disabled="{{busy}}">撤回本条授权</button>
+   </view>
+   <view class="fv-section" wx:if="{{focus.note || focus.products.length}}">
+    <text class="fv-section-title">{{focus.source === 'device' ? '线索备注' : '回访原话与结果'}}</text>
+    <view class="fv-helper">{{focus.note}}</view>
+    <view class="fv-product" wx:for="{{focus.products}}" wx:key="index">
+     <view class="fv-strong">{{item.batch}} · {{item.name}}</view>
+     <view class="fv-sub">用量 {{item.amount}} {{item.unit}} · 本桶加水 {{item.waterLiters}} L</view>
+    </view>
+    <view class="fv-sub" wx:if="{{focus.products.length}}">同桶产品共用一次加水量。本记录仅供追溯。</view>
+   </view>
+   <view class="fv-section">
+    <view class="fv-top"><text class="fv-section-title">变更历史</text><text class="fv-sub">版本 {{focus.version}}</text></view>
+    <view class="fv-history" wx:for="{{focus.logs}}" wx:key="index"><view>{{item.action}}</view><view class="fv-sub">{{item.at}}</view></view>
+    <view class="fv-sub fv-hint">线索编号 {{focus.id}}</view>
+   </view>
+  </block>
+  <block wx:elif="{{view === 'trackers'}}">
+   <view class="ft-hero">
+    <view class="ft-visual" aria-label="圆形纽扣蓝牙标签概念示意">
+     <view class="ft-size">Ø22 × 7 mm</view>
+     <view class="ft-device"><image src="/assets/vi-mark.png" mode="aspectFit" class="ft-mark"/><view class="ft-light"/></view>
+    </view>
+    <view><view class="ft-model">XQ-T1</view><view class="ft-name">乡桥田间定位器</view><view class="fv-sub">纽扣蓝牙标签 · 无屏无按键</view></view>
+   </view>
+   <view class="fv-sub fv-hint">概念尺寸。标签用密封一次电池，无充电口，低电量更换整颗。电池仓附近的 GNSS 蜂窝网关共用喷雾器电源、代为上报，流量计独立选配。</view>
+   <picker class="ft-plot" range="{{plotLabels}}" value="{{trackerIndex}}" bindchange="changeTrackerPlot" disabled="{{busy}}">
+    <view class="fv-top"><text class="fv-strong">{{plotLabels[trackerIndex] || '暂无可管理地块'}}</text><text>换地块 ﹀</text></view>
+   </picker>
+   <block wx:if="{{form.plotId}}">
+    <view class="fv-top" wx:if="{{trackerRows.length}}">
+     <text class="fv-strong">已登记 {{trackerRows.length}} 台</text>
+     <button wx:if="{{trackerWritable}}" class="fv-link" bindtap="selectTracker" disabled="{{busy}}">＋ 新增定位器</button>
+    </view>
+    <view class="ft-tabs" wx:if="{{trackerRows.length}}">
+     <button class="ft-tab {{form.version && item.deviceId===form.deviceId?'fv-chosen':''}}" wx:for="{{trackerRows}}" wx:key="deviceId" data-id="{{item.deviceId}}" bindtap="selectTracker" disabled="{{busy}}">{{item.deviceId}} · {{item.enabled?'启用':'停用'}}</button>
+    </view>
+    <view wx:if="{{!trackerWritable && !trackerRows.length}}" class="fv-helper">该地块还未关联纽扣标签。</view>
+    <block wx:else>
+     <view wx:if="{{form.version}}" class="ft-heartbeat">
+      <view class="fv-top"><text>标签电量 {{battery}}</text><text class="fv-sub">最近上报 {{lastSeen}}</text></view>
+      <view class="error" wx:if="{{batteryLow}}">标签电量偏低，请更换整颗标签。</view>
+     </view>
+     <view class="fv-top"><text class="fv-label">纽扣编号</text><text class="fv-sub">{{form.version?'版本 '+form.version:'新增设备'}}</text></view>
+     <input class="input" data-key="deviceId" value="{{form.deviceId}}" bindinput="trackerEdit" disabled="{{busy || !trackerWritable || form.version}}" maxlength="128" placeholder="如 XQ-F01"/>
+     <text class="fv-label">绑定农具</text>
+     <input class="input" data-key="toolName" value="{{form.toolName}}" bindinput="trackerEdit" disabled="{{busy || !trackerWritable}}" maxlength="120" placeholder="如背负式电动喷雾器"/>
+     <text class="fv-label">关联同主体有效农事卡（选填）</text>
+     <picker class="ft-picker" data-key="cardId" range="{{cardLabels}}" value="{{cardIndex}}" bindchange="trackerEdit" disabled="{{busy || !trackerWritable}}">
+      <view class="input fv-top"><text>{{cardLabels[cardIndex]}}</text><text>﹀</text></view>
+     </picker>
+     <view class="fv-sub fv-hint" wx:if="{{!trackerCards.length}}">当前地块所属主体暂无可关联的有效卡。</view>
+     <view class="fv-sub fv-hint" wx:else>绑卡不授予回访权限，农事卡无需供电。</view>
+     <button class="fv-top ft-switch" data-key="flowSensor" bindtap="trackerEdit" disabled="{{busy || !trackerWritable}}">
+      <text>配备流量计</text><text class="ft-status {{form.flowSensor?'ft-yes':''}}">{{form.flowSensor?'已配备':'未配备'}}</text>
+     </button>
+     <button class="fv-top ft-switch" data-key="enabled" bindtap="trackerEdit" disabled="{{busy || !trackerWritable}}">
+      <text>接收网关代报</text><text class="ft-status {{form.enabled?'ft-yes':''}}">{{form.enabled?'启用':'停用'}}</text>
+     </button>
+     <view class="fv-sub">{{form.enabled ? form.flowSensor?'按实际流量上报，读数缺失可保留未知。':'未配流量计，出液量保留未知。':'保存后拒绝该设备的新上报，已有记录保留。'}}</view>
+     <button wx:if="{{trackerWritable}}" class="primary gap" bindtap="submitTracker" disabled="{{busy || !trackerChanged}}">{{form.version?'保存定位器变更':'绑定定位器'}}</button>
+     <view wx:if="{{form.version && !trackerChanged && form.enabled}}" class="fv-actions">
+      <button class="secondary" disabled="{{busy}}" bindtap="trackerFence">地块围栏</button>
+      <button class="secondary" disabled="{{busy}}" bindtap="device">模拟上报</button>
+      <button wx:if="{{ruleAllowed}}" class="secondary" disabled="{{busy}}" bindtap="rules">自动委托</button>
+     </view>
+    </block>
+   </block>
+  </block>
+  <block wx:elif="{{view === 'rules'}}">
+   <view class="fv-top"><text class="fv-title">自动委托</text><button class="fv-link" bindtap="device" disabled="{{busy}}">模拟设备上报</button></view>
+   <view class="fv-helper">本人授权一次，后续同地块、同设备的线索自动交给一位负责人。无出液自动排除。</view>
+   <view class="fv-row" wx:for="{{rules}}" wx:key="id">
+    <view class="fv-top"><text class="fv-strong">{{item.plotName}}</text><text class="fv-chip">{{item.enabled ? item.assigneeName ? '生效中' : '待改派' : '已关闭'}}</text></view>
+    <view class="fv-sub">{{item.deviceId}} · {{item.assigneeName || '经办身份失效，请重新委托'}}</view>
+    <button class="fv-delete" wx:if="{{item.enabled}}" data-id="{{item.id}}" bindtap="confirmRule" disabled="{{busy}}">关闭自动委托</button>
+   </view>
+   <text class="fv-label">选择地块</text>
+   <button class="fv-option {{form.plotId === item.id ? 'fv-chosen' : ''}}" wx:for="{{plots}}" wx:key="id" data-id="{{item.id}}" bindtap="pickPlot">{{item.name}}</button>
+   <view wx:if="{{!plots.length}}" class="fv-sub">暂无可管理地块，请先在工作台登记地块。</view>
+   <text class="fv-label">设备编号</text><input class="input" data-key="deviceId" maxlength="128" bindinput="deviceEdit" value="{{form.deviceId}}"/>
+   <text class="fv-label">指定回访人</text>
+   <button class="fv-option {{handler === item.id ? 'fv-chosen' : ''}}" wx:for="{{handlers}}" wx:key="id" data-id="{{item.id}}" bindtap="handler">{{item.roleName}} · {{item.name}}</button>
+   <view wx:if="{{!handlers.length}}" class="fv-sub">本中心暂无可指派的服务身份。</view>
+   <button class="primary gap" bindtap="confirmRule" disabled="{{busy || !handler || !form.plotId}}">确认授权并自动委托</button>
+  </block>
+  <block wx:elif="{{view === 'device'}}">
+   <text class="fv-title">模拟设备上报</text>
+   <view class="fv-helper">请选择可管理的地块。{{demo ? '仅写本机演示。' : '将写入联调数据库。'}}不连接真实设备。</view>
+   <button wx:if="{{ruleAllowed}}" class="fv-link" bindtap="rules">设置自动委托 ›</button>
+   <text class="fv-label">作业地块</text>
+   <button class="fv-option {{form.plotId === item.id ? 'fv-chosen' : ''}}" wx:for="{{plots}}" wx:key="id" data-id="{{item.id}}" bindtap="pickPlot">{{item.name}}</button>
+   <view wx:if="{{!plots.length}}" class="fv-sub">暂无可管理地块，请先到工作台登记地块。</view>
+   <text class="fv-label">设备编号</text><input class="input" data-key="deviceId" maxlength="128" bindinput="deviceEdit" value="{{form.deviceId}}"/>
+   <view class="fv-top">
+    <text wx:if="{{activeTracker}}" class="fv-sub">{{activeTracker.toolName}} · {{!activeTracker.enabled?'定位器已停用':activeTracker.flowSensor?'已配流量计':'未配流量计'}}</text>
+    <text wx:else class="fv-sub">未登记设备可用于模拟。</text>
+    <button wx:if="{{fenceAllowed}}" class="fv-link" bindtap="openTrackers" disabled="{{busy}}">管理定位器 ›</button>
+   </view>
+   <text class="fv-label">结束时间（本地时间）</text><input class="input" data-key="end" maxlength="16" bindinput="deviceEdit" value="{{form.end}}" placeholder="年-月-日 时:分"/>
+   <view class="fv-pair">
+    <view><text class="fv-label">时长（分钟）</text><input class="input" type="number" data-key="minutes" bindinput="deviceEdit" value="{{form.minutes}}"/></view>
+    <view><text class="fv-label">合并轨迹段数</text><input class="input" type="number" data-key="segments" bindinput="deviceEdit" value="{{form.segments}}"/></view>
+   </view>
+   <text class="fv-label">流量（L）</text><input class="input" type="digit" disabled="{{activeTracker && !activeTracker.flowSensor}}" data-key="flow" bindinput="deviceEdit" value="{{form.flow}}" placeholder="{{activeTracker && !activeTracker.flowSensor?'未配流量计，保留未知':'未知留空，无出液填 0'}}"/>
+   <text class="fv-label">线索备注（选填）</text><input class="input" data-key="note" bindinput="deviceEdit" value="{{form.note}}" maxlength="4000" placeholder="如仅有购买凭证，请如实注明"/>
+   <text class="fv-label">事件编号 · 用于去重</text><input class="input" data-key="eventId" maxlength="128" bindinput="deviceEdit" value="{{form.eventId}}"/>
+   <button class="primary gap" bindtap="submitDevice" disabled="{{busy || !form.plotId || (activeTracker && !activeTracker.enabled)}}">提交模拟线索</button>
+  </block>
+  <block wx:elif="{{view === 'assign'}}">
+   <text class="fv-title">指定一位回访人</text>
+   <view class="fv-helper">仅列出本中心已获准的身份。改派后，原负责人无法继续查看。</view>
+   <view wx:if="{{!handlers.length}}" class="fv-sub">暂无其他可指派的回访人。</view>
+   <button class="fv-option {{handler === item.id ? 'fv-chosen' : ''}}" wx:for="{{handlers}}" wx:key="id" data-id="{{item.id}}" bindtap="handler">{{item.roleName}} · {{item.name}}</button>
+   <button class="primary gap" bindtap="assign" disabled="{{busy || !handler}}">确认指派</button>
+  </block>
+  <block wx:elif="{{view === 'reopen'}}">
+   <text class="fv-title">更正记录</text>
+   <view class="fv-helper">原版本保留，提交后将重新核对这条线索。</view>
+   <textarea class="textarea" value="{{note}}" bindinput="note" maxlength="4000" placeholder="请说明需更正的内容与原因"/>
+   <button class="primary gap" bindtap="submit" disabled="{{busy}}">确认提交更正</button>
+  </block>
+  <block wx:else>
+   <text class="fv-title">{{view === 'voice' ? '语音回访模拟' : '回访补录'}}</text>
+   <view class="fv-helper">{{view === 'voice' ? '仅整理已授权的回访文本，不拨号、不录音。' : '确认实际操作人和作业内容，按桶记录。'}}</view>
+   <button wx:if="{{view === 'voice'}}" bindtap="acknowledge" class="fv-option {{voiceConfirmed ? 'fv-chosen' : ''}}">{{voiceConfirmed ? '✓ 已确认' : '点此确认'}}已获语音回访授权</button>
+   <text class="fv-label">回访原话与核实依据</text>
+   <textarea class="textarea" placeholder="保留原话，注明信息来源和未确定事项" value="{{note}}" maxlength="4000" bindinput="note"/>
+   <text class="fv-label">核对结果</text>
+   <view class="fv-choices">
+    <button wx:for="{{outcomes}}" wx:key="id" class="fv-choice {{outcome === item.id ? 'fv-chosen' : ''}}" data-id="{{item.id}}" bindtap="outcome">{{item.label}}</button>
+   </view>
+   <view wx:if="{{outcome !== 'recorded'}}" class="fv-sub fv-hint">{{outcome === 'passage' ? '确认未喷洒后排除本次线索。' : view === 'voice' ? '语音信息不足时仍保留待回访状态。' : '药品、用量或水量无法核实时保留未知。'}}不提交产品明细。</view>
+   <block wx:else>
+    <view class="fv-sub fv-hint">仅填实际使用数据。同一桶可有多种产品，分桶填写实际加水量。</view>
+    <view class="fv-bucket" wx:for="{{buckets}}" wx:for-item="bucket" wx:for-index="b" wx:key="key">
+     <view class="fv-top"><text class="fv-section-title">第 {{b+1}} 桶</text><button wx:if="{{buckets.length > 1}}" class="fv-delete" bindtap="adjust" data-bucket="{{b}}" data-key="removeBucket">移除本桶</button></view>
+     <text class="fv-label">本桶加水（L）</text>
+     <input class="input" data-bucket="{{b}}" data-key="water" type="digit" value="{{bucket.water}}" bindinput="adjust" placeholder="实际加水量"/>
+     <view class="fv-product" wx:for="{{bucket.rows}}" wx:for-item="product" wx:for-index="p" wx:key="key">
+      <view class="fv-top"><text>产品 {{p+1}}</text><button wx:if="{{bucket.rows.length > 1}}" class="fv-delete" bindtap="adjust" data-bucket="{{b}}" data-product="{{p}}" data-key="removeProduct">移除产品</button></view>
+      <input class="input" data-bucket="{{b}}" data-product="{{p}}" data-key="name" maxlength="80" value="{{product.name}}" bindinput="adjust" placeholder="产品全名"/>
+      <view class="fv-top fv-unit-line">
+       <input class="input" data-bucket="{{b}}" data-product="{{p}}" data-key="amount" type="digit" value="{{product.amount}}" bindinput="adjust" placeholder="本桶实际用量"/>
+       <button class="fv-unit" data-bucket="{{b}}" data-product="{{p}}" data-key="unit" bindtap="adjust">{{product.unit}} ⇄</button>
+      </view>
+     </view>
+     <button class="fv-link" data-key="addProduct" data-bucket="{{b}}" bindtap="adjust">＋ 同桶添加产品</button>
+    </view>
+    <button class="secondary" bindtap="addBucket">＋ 另加一桶</button>
+   </block>
+   <button class="primary gap" bindtap="submit" disabled="{{busy}}">{{demo ? '保存演示记录' : '提交回访记录'}}</button>
+  </block>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="fv-sub fv-hint" wx:if="{{busy}}">正在处理…</view>
+ </block>
+</view>

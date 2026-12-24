@@ -1,0 +1,21 @@
+.impact{padding:17px 22px;color:#233821;background:#fffef8;border:1px solid #d7dbcc;border-radius:14px;margin:0 0 16px;line-height:1.65}
+.impact summary{font-size:17px;font-weight:700;cursor:pointer}
+.impact p,.impact small{font-size:14px;color:#52604e;margin:9px 0}
+.impact-top,.impact-rate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.impact-top strong{margin-right:auto}
+.impact .impact-top button,.impact .impact-top select{display:inline-flex;align-items:center;min-height:36px;background:#244126;color:white;font-size:14px;padding:6px 13px;border-radius:7px;border:0;cursor:pointer;width:auto}
+.impact-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.impact-stats>div{background:#eff1e5;padding:10px;border-radius:6px;font-size:13px}
+.impact-stats strong{display:block;font-size:23px}
+.impact-cost{margin:18px auto 0;max-width:820px}
+.impact-cost h3{font-size:21px;line-height:1.4;margin:12px 0}
+.impact .impact-cost table{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse;white-space:normal}
+.impact .impact-cost table th,.impact .impact-cost table td{font-size:14px;text-align:left;padding:5px 7px;border-bottom:1px solid #dddcc8;white-space:normal;overflow-wrap:anywhere}
+.impact .impact-cost table th:first-child{width:45%}
+.impact .impact-cost table th{font-weight:500}
+.impact .impact-cost input{padding:6px;width:100%;min-width:0;border:1px solid #bcc9b9;font-size:16px;background:white;border-radius:5px;color:#233821}
+.impact .impact-rate input{width:120px}
+.impact-result{background:#e8eddf;padding:12px;margin:12px 0;font-weight:600}
+.impact .impact-warn,.impact-result p{color:#9d3818}
+@media(max-width:560px){.impact{padding:12px}.impact .impact-cost table th,.impact .impact-cost table td{font-size:13px;padding:4px}}
+@media print{body:has(.impact) *{visibility:hidden}body .impact,body .impact *{visibility:visible}body .impact{position:absolute;top:0;left:0;width:100%;margin:0;padding:0;border:0}body .impact .impact-top button{display:none}body .impact-cost{break-inside:avoid}}

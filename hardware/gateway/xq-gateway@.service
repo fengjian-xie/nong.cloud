@@ -1,0 +1,29 @@
+[Unit]
+Description=XQ farm tool gateway (%i)
+After=local-fs.target network.target bluetooth.target
+StartLimitIntervalSec=300
+StartLimitBurst=30
+
+[Service]
+Type=simple
+User=xq-gateway
+Group=xq-gateway
+SupplementaryGroups=dialout
+StateDirectory=xq-gateway-%i
+StateDirectoryMode=0700
+WorkingDirectory=/opt/xq-gateway
+EnvironmentFile=/etc/xq-gateway/%i.env
+LoadCredential=token:/etc/xq-gateway/%i.token
+ExecStart=/opt/xq-gateway/venv/bin/python -B -u /opt/xq-gateway/gateway.py --api ${API} --tag-id ${TAG_ID} --binding ${BINDING} --db /var/lib/xq-gateway-%i/queue.sqlite --token-file %d/token --serial ${SERIAL} --baud ${BAUD} $BLE_ARGS
+Restart=on-failure
+RestartSec=12
+TimeoutStopSec=25
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

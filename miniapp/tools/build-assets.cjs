@@ -17,7 +17,13 @@ async function run() {
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="'+fill+'" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>'
   await sharp(Buffer.from(svg)).png().toFile(path.join(out,'tab-'+name+(active?'-active':'')+'.png'))
  }
- for (const [source,target] of [['fuan-farm-aerial-v1.jpg','fuan-farm.jpg'],['fuan-vineyard.jpg','vineyard.jpg'],['xiangqiao-card-vi-v1.jpg','card.jpg']]) await sharp(path.join(brand,source)).resize({width:1000,withoutEnlargement:true}).jpeg({quality:82}).toFile(path.join(out,target))
- console.log('Converted VI mark, 10 tab icons and 3 existing image assets.')
+ for (const [source,target] of [['fuan-farm-aerial-v1.jpg','fuan-farm.jpg'],['fuan-vineyard.jpg','vineyard.jpg']]) await sharp(path.join(brand,source)).resize({width:1000,withoutEnlargement:true}).jpeg({quality:82}).toFile(path.join(out,target))
+ const cardSource = path.resolve(root, '../admin-web/src/brand')
+ for (const side of ['front', 'back']) {
+  const name = 'farm-card-' + side
+  await sharp(path.join(cardSource, name + '.svg'), {density: 144})
+   .resize({width: 1027}).png().toFile(path.join(out, name + '.png'))
+ }
+ console.log('Converted VI mark, 10 tab icons, 2 photos and both farm card faces.')
 }
 run().catch(error=>{ console.error(error); process.exitCode=1 })

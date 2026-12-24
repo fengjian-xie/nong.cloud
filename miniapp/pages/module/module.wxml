@@ -1,9 +1,10 @@
 <view class="page"><block wx:if="{{definition}}"><text class="small muted">{{context ? context.identity.org : '公开准入说明'}}</text><text class="title">{{definition.title}}</text><view class="intro muted">{{definition.summary}}</view><view class="note">{{definition.caution}}</view>
  <view wx:if="{{variants.length > 1}}" class="business-view-tabs"><button wx:for="{{variants}}" wx:key="id" data-id="{{item.id}}" bindtap="variant" class="{{definition.id === item.id ? 'active-filter' : ''}}">{{item.title}}</button></view>
  <block wx:if="{{view === 'overview'}}">
+ <button wx:if="{{definition.id === 'plots'}}" class="primary gap" bindtap="openFence">地块划界 · 电子围栏</button>
  <view class="surface"><text class="heading">执行与验收参考</text><view wx:for="{{steps}}" wx:key="*this" class="step"><text class="step-number">{{index + 1}}</text><text>{{item}}</text></view></view>
  <block wx:if="{{definition.id === 'costs'}}"><view class="surface"><text class="heading">种植成本估算</text><view class="small muted intro">以下为人工输入的本地估算，尚未接入当地行情。家庭劳动与实际支出分开。</view>
- <view class="field"><text class="label">确认出工人天（人数 × 天数）</text><input class="input" type="digit" data-field="laborDays" value="{{laborDays}}" bindinput="costEdit" placeholder="不是按键次数"/></view>
+ <view class="field"><text class="label">确认出工人天（人数 × 天数）</text><input class="input" type="digit" data-field="laborDays" value="{{laborDays}}" bindinput="costEdit" placeholder="填写实际出工人天"/></view>
  <view class="field"><text class="label">当地人工参考价（元/天）</text><input class="input" type="digit" data-field="dailyPrice" value="{{dailyPrice}}" bindinput="costEdit" placeholder="请输入经确认的行情"/></view>
  <view class="field"><text class="label">实际施用农资成本（元）</text><input class="input" type="digit" data-field="materials" value="{{materials}}" bindinput="costEdit"/></view>
  <view class="field"><text class="label">其他现金成本（元）</text><input class="input" type="digit" data-field="other" value="{{other}}" bindinput="costEdit"/></view>

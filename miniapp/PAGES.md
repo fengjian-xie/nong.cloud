@@ -1,16 +1,26 @@
 # 当前可达页面与原型视图
 
-物理路由11个，底部导航5个；“页面”与“同页业务视图”分开计数。原有22个通用模块加8个产品价值视图保留为UI原型；新增 `pages/connected/connected` 数据库联调入口，覆盖范围见下文，不代表所有原型已接通。
+物理路由20个，底部导航5个；“页面”与“同页业务视图”分开计数。原有22个通用模块加8个产品价值视图保留为UI原型；新增 `pages/connected/connected` 数据库联调入口，覆盖范围见下文，不代表所有原型已接通。
 
 | 路由容器 | 内容 / 状态 |
 | --- | --- |
-| pages/index/index | 品牌、农事卡、公开农场、成员申请、官网入口 |
-| pages/workspace/workspace | 游客提示、当前主体角色、业务入口、身份切换、消费者农场入口 |
+| pages/index/index | 品牌、无键农事卡、农事记录、公开农场、成员申请、官网入口 |
+| pages/workspace/workspace | 游客提示、当前主体角色、农事记录、业务入口、身份切换、消费者农场入口 |
 | pages/farm/farm | 搜索/空态、列表、概览、摄像头待接入、生产动态、认购方案、合同要点、关注、意向确认、履约跟踪、售后草稿 |
 | pages/message/message | 游客提示、全部/未读/农事/服务/农场/系统、详情、当前身份已读、关联业务 |
 | pages/me/me | 我的主体、身份切换、添加角色、消息、帮助中心、隐私说明、退出全部身份 |
 | pages/login/login | 演示说明确认、8账号选择；不是微信正式登录 |
-| pages/cards/cards | 权限拒绝、五键研发示意、A/B/C目标版本、固定设备版本、离线事件读取样例、100元办卡/补卡说明 |
+| pages/cards/cards | 无键农事卡正反面、按身份授权、手机选择作业、开工与收工、本机演示记录、100元办卡/补卡说明 |
+| pages/visits/visits | 农事记录、异常筛选、授权和撤回、指派、口述整理、分桶补录、更正、设备模拟、自动委托、纽扣定位器台账 |
+| pages/services/services | 全部农事服务目录，六个按身份打开的业务视图，见下方路径表 |
+| pages/county/county | 联网县域配套服务，按身份提供供应链金融、农业培训、设备维修和排行榜 |
+| pages/cost-survey/cost-survey | 联网种植户和合作社自愿登记、选择代录授权、查看实际汇总和撤回参与 |
+| pages/origin-buy/origin-buy | 联网收购商登记收购批次，碰卡或扫卡背确认交售地块，查看备料草稿。农户和合作社查看自己的交售记录 |
+| pages/store-tap/store-tap | 仅联网门店使用。选择待关联小票，征得持卡人同意后碰卡或扫卡背码，关联本次购买记录 |
+| pages/input-sales/input-sales | 仅联网可用。农资门店购货凭据、手机碰卡关联、扫码入库、库存、无原单扫码补录，种植户与合作社查询本主体已关联的购买记录 |
+| pages/delivery/delivery | 产地交付单、采收批次、采购锁量、分级包装、发运与签收、到货差异、异常反馈和联网待收款清单 |
+| pages/fence/fence | 地块地图划界、坐标和面积、海拔来源、围栏版本与启停、模拟轨迹入栏、生成回访线索 |
+| pages/connected/connected | 数据库工作台、已批准身份切换及下方所列联网业务 |
 | pages/module/module?id=… | 以下22个共享业务模块：概览、步骤、详情、草稿筛选/空态、填写/验证/保存 |
 | pages/help/help | 游客常见问题、登录后问题分类/回访意向、当前账号身份本地帮助登记和进度；真实热线/坐席待接入 |
 | pages/value/value?view=… | 以下8个产品价值视图：公共/私有边界、按身份入口、示例依据、本机草稿与操作错误 |
@@ -64,4 +74,20 @@ V4工作台不再把“记录与产品价值”单列一组。按工作待办、
 执行参考为页面步骤与说明；真实整改、争议、撤销、签署、验收证据和并发库存需要服务端状态机，不能把草稿保存解释为完成履约。
 # 新增数据库入口
 
-`pages/connected/connected?module=plots|records|requests|orders|cards|cardRequests|tickets|messages|applications` 使用当前服务端批准身份显示模块。登录页切换数据库模式后，工作台、我的、消息、帮助和卡片入口引导至该页面。cardRequests提供办卡/补卡申请、取消和进度查询；cards提供ABC配置、挂失和采集/配置/绑定历史查询，后台独立审核和云端登记。100元是报价，不假装已付款、交付实物或连接设备。农场/产品价值未接入时明确不可用，不再跳到帮助列表；无权限模块不默认回退到地块页。商户分账不在此页面。原有演示模式继续独立运行；接口清单见 `../contracts/local-backend-v1.md`。
+`pages/connected/connected?module=plots|records|requests|orders|cards|cardRequests|tickets|messages|applications` 使用当前服务端批准身份显示模块。登录页切换数据库模式后，工作台、我的、消息、帮助和卡片入口引导至该页面。cardRequests提供办卡/补卡申请、取消和进度查询；cards提供挂失、采集记录、旧版作业与绑定历史查询，后台独立审核和云端登记。100元是报价，不假装已付款、交付实物或连接设备。农场/产品价值未接入时明确不可用，不再跳到帮助列表；无权限模块不默认回退到地块页。商户分账不在此页面。原有演示模式继续独立运行；接口清单见 `../contracts/local-backend-v1.md`。
+
+## 公众号小程序路径
+
+| 菜单 | pagepath |
+| --- | --- |
+| 全部农事服务 | `pages/services/services` |
+| 农事记录 | `pages/visits/visits` |
+| 农事记录卡 | `pages/cards/cards` |
+| 农服嘀嘀 | `pages/services/services?view=dispatch` |
+| 云农场 | `pages/services/services?view=farm` |
+| 农产品状态一览图 | `pages/services/services?view=crops` |
+| 农业生产要素一览图 | `pages/services/services?view=factors` |
+| 农事作业标准 | `pages/services/services?view=standards` |
+| 县域农产品供销信息共享 | `pages/services/services?view=supply` |
+
+农事记录中管理围栏、定位器和自动委托。在供销共享中进入批次与交付单。目录可由访客浏览，业务登录后按身份授权打开。

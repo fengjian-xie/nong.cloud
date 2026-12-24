@@ -1,6 +1,6 @@
 import {test,before} from 'node:test'
 import assert from 'node:assert/strict'
-import {randomUUID} from 'node:crypto'
+import {randomBytes,randomUUID} from 'node:crypto'
 const base=process.env.XQ_TEST_API||'http://127.0.0.1:8080/api/v1',password=process.env.XQ_TEST_PASSWORD
 if(!/^http:\/\/127\.0\.0\.1:\d+\/api\/v1$/.test(base)||!password)throw new Error('Only loopback and local test password are permitted')
 let farmer,admin,other,provider
@@ -49,4 +49,56 @@ test('cancelled replacement permits staff recovery; stale binding and stale life
  const restored=await write('/cards/'+card+'/lifecycle/restore',admin.token,{reason:'已找到，仅恢复云端状态'},2);assert.equal(restored.bindingVersion,3)
  assert.equal((await call('/cards/'+card+'/events',{token:farmer.token,body:{events:[{eventId:randomUUID(),button:'A',bindingVersion:1,configVersion:1,occurredAt:new Date().toISOString(),fixStatus:'failed'}]},key:randomUUID()})).status,409)
  assert.equal((await call('/cards/'+card+'/lifecycle/report-loss',{token:farmer.token,body:{reason:'旧版本'},version:1,key:randomUUID()})).status,409)
+})
+
+const newTag=()=> 'XQ1-'+randomBytes(24).toString('hex')
+const tagPath=card=>'/cards/'+card+'/tag'
+const tagOptions=(tag,version,who=admin,key=randomUUID())=>({token:who.token,method:'PUT',body:{tag},version,key})
+const scan=(tag,who)=>call('/cards/lookup-by-tag',{token:who?.token,body:{tag}})
+test('读卡与制卡严格隔离，无会话、异中心、非持有人不能用标签取得身份或授权',async()=>{
+ const card=await issued(),tag=newTag(),key=randomUUID()
+ assert.equal((await call(tagPath(card),tagOptions(tag,1,farmer))).status,403)
+ assert.equal((await call(tagPath(card),tagOptions('明文卡号',1))).status,422)
+ assert.equal((await call(tagPath(card),tagOptions(tag,undefined))).status,428)
+ const bound=await ok(tagPath(card),tagOptions(tag,1,admin,key))
+ assert.equal(bound.version,2)
+ assert.deepEqual(await ok(tagPath(card),tagOptions(tag,1,admin,key)),bound)
+ assert.equal((await call(tagPath(card),tagOptions(tag,2))).status,409)
+ assert.equal((await scan(tag)).status,401)
+ assert.equal((await scan(tag,provider)).status,403)
+ assert.equal((await scan(tag,other)).status,404)
+ assert.equal((await call('/users/me',{token:tag})).status,401)
+ const visible=await scan(tag,farmer)
+ assert.equal(visible.status,200)
+ assert.deepEqual(visible.envelope.data,{id:card,version:2,bindingVersion:1,status:'active'})
+ assert.deepEqual((await scan(tag,admin)).envelope.data,visible.envelope.data)
+ assert.equal((await call('/field-visits',{token:tag})).status,401)
+ assert.equal((await scan(newTag(),farmer)).status,404)
+})
+test('标签轮换使旧摘要永久不可复用，挂失后恢复卡片也需重新制卡',async()=>{
+ const card=await issued(),otherCard=await issued(),a=newTag(),b=newTag()
+ await ok(tagPath(card),tagOptions(a,1))
+ await ok(tagPath(card),tagOptions(b,2))
+ assert.equal((await scan(a,farmer)).status,404)
+ assert.equal((await scan(b,farmer)).status,200)
+ assert.equal((await call(tagPath(otherCard),tagOptions(a,1))).status,409)
+ assert.equal((await call(tagPath(card),tagOptions(a,3))).status,409)
+ await write('/cards/'+card+'/lifecycle/report-loss',farmer.token,{reason:'标签挂失测试'},3)
+ assert.equal((await scan(b,farmer)).status,404)
+ assert.equal((await scan(b,admin)).status,404)
+ assert.equal((await call(tagPath(card),tagOptions(newTag(),4))).status,409)
+ await write('/cards/'+card+'/lifecycle/restore',admin.token,{reason:'挂失已核实'},4)
+ assert.equal((await scan(b,farmer)).status,404)
+ assert.equal((await call(tagPath(otherCard),tagOptions(b,1))).status,409)
+ const c=newTag()
+ await ok(tagPath(card),tagOptions(c,5))
+ assert.equal((await scan(c,farmer)).envelope.data.bindingVersion,3)
+})
+test('两张卡并发登记同一标签只允许一个成功，未获标签的卡版本不变',async()=>{
+ const cards=[await issued(),await issued()],tag=newTag()
+ const results=await Promise.all(cards.map(card=>call(tagPath(card),tagOptions(tag,1))))
+ assert.deepEqual(results.map(r=>r.status).sort(),[200,409])
+ const winner=results.findIndex(r=>r.status===200)
+ assert.equal((await scan(tag,farmer)).envelope.data.id,cards[winner])
+ assert.equal((await ok(tagPath(cards[1-winner]),tagOptions(newTag(),1))).version,2)
 })

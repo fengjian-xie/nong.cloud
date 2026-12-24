@@ -1,1 +1,33 @@
-.title { font-size: 52rpx; }.headline-line { display: block; }
+.mast {display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:26rpx}
+.mast .field-logo {width:290rpx;height:98rpx}
+.page>.mast {padding-bottom:21rpx;border-bottom:1rpx solid #cecdb9}
+.title,.heading {font-family:"Source Han Serif SC","Songti SC",serif;font-weight:900}
+.title {font-size:42rpx;margin:36rpx 0 12rpx}
+.farm-card-section {margin-top:24rpx}
+.farm-card-section .farm-card-caption {padding:14rpx 0 18rpx}
+.card-route .chevron {border-color:white;margin-left:16rpx}
+.card-route {letter-spacing:1rpx}
+.tasks {display:flex;flex-wrap:wrap;margin-bottom:26rpx}
+.tasks button {width:25%;display:flex;flex-direction:column;align-items:center;gap:12rpx;padding:20rpx 0;font-size:28rpx}
+.tasks .task-icon {width:68rpx;height:68rpx}
+.chosen,.task-detail {background:#ede9d8;border-radius:16rpx}
+.task-detail {padding:24rpx;margin-bottom:28rpx}
+.recent {border-top:1rpx solid #cecdb9;padding:32rpx 0 6rpx}
+.recent .mast {font-size:34rpx;margin-bottom:21rpx}
+.flag {font-size:24rpx;color:#aa451d}
+.recent .muted {margin-top:10rpx}
+.page .primary,.page .secondary {border-radius:60rpx}
+.page .primary,.page .secondary {width:100%}
+.home-actions{display:flex;gap:16rpx;align-items:center}
+.home-actions .primary{flex:1;letter-spacing:0;font-size:28rpx}
+.home-actions .secondary{margin:0;width:224rpx;min-height:88rpx;color:#233821;background:#fffdf7;font-size:28rpx;font-weight:600}
+.service-pair {display:flex;gap:18rpx;margin-top:22rpx}
+.service-tile {flex:1;min-width:0;padding:20rpx 24rpx;border-radius:22rpx;text-align:left;background:#233821;color:#fff8e9}
+.service-kicker {display:flex;justify-content:space-between;align-items:center;margin-bottom:10rpx}
+.service-kicker .chevron {border-color:#fff8e9}
+.service-icon {width:56rpx;height:56rpx;filter:brightness(0) invert(1)}
+.service-title {font-size:38rpx;font-weight:800;font-family:"Source Han Serif SC","Songti SC",serif}
+.service-text {font-size:25rpx}
+.delivery-tile {background:#f4d8b8;color:#58351e}
+.delivery-tile .service-icon {filter:none}
+.delivery-tile .chevron {border-color:#58351e}

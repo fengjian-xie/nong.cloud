@@ -1,0 +1,77 @@
+<view class="page cs">
+ <view class="cs-brand"><image src="/assets/vi-mark.png" mode="aspectFit"/><view>{{org || '乡桥农业'}}<view wx:if="{{center}}" class="cs-meta">{{center}}</view></view></view>
+ <block wx:if="{{stage==='blocked'}}">
+  <view class="title">请核对当前身份</view>
+  <view class="cs-info">{{notice}}</view>
+  <button class="primary gap" bindtap="workspace">回工作台</button>
+ </block>
+ <block wx:elif="{{stage==='list'}}">
+  <view class="cs-row"><view class="title">我的成本调查</view><button class="cs-link" bindtap="reload" disabled="{{busy}}">刷新</button></view>
+  <view class="cs-meta">自愿参与。每年每个品种只登记一次，无需在这里每天填表。登记和推荐均不代表入选。</view>
+  <button wx:if="{{!busy && (!notice || rows.length)}}" class="primary gap" bindtap="add">登记参与意愿</button>
+  <view wx:if="{{notice}}" class="cs-info">{{notice}}</view>
+  <view wx:if="{{!rows.length && !busy && !notice}}" class="cs-empty"><image src="/assets/种植.png" mode="aspectFit"/><view>还没有调查档案</view><view class="cs-meta">登记后可查看参与状态和年度汇总。</view></view>
+  <button wx:for="{{rows}}" wx:key="id" class="cs-card" bindtap="choose" data-key="{{item.id}}" disabled="{{busy}}">
+   <view class="cs-row"><view class="cs-title">{{item.year}} 年 · {{item.crop}}</view><view class="chevron"/></view>
+   <view class="cs-meta">{{item.town}} · {{item.area}} 亩</view>
+   <view class="cs-chips"><text class="cs-tag">{{item.label}}</text><text wx:if="{{item.assist}}" class="cs-tag">已授权代录</text><text wx:if="{{item.review}}" class="cs-tag minor">{{item.review}}</text></view>
+  </button>
+  <view wx:if="{{busy}}" class="cs-empty">正在读取档案…</view>
+  <button wx:elif="{{more}}" class="secondary" bindtap="more">查看更多</button>
+ </block>
+ <block wx:elif="{{stage==='form'}}">
+  <view class="title">登记参与意愿</view>
+  <view class="cs-meta">请核对当前种植主体。提交后不能修改本次选择，同一年度和品种不能重复登记。</view>
+  <view class="cs-card">
+   <view class="cs-field"><text>调查年度</text>
+    <picker mode="selector" range="{{years}}" value="{{yearIndex}}" bindchange="edit" data-key="year" disabled="{{busy || locked}}"><view class="cs-control cs-row">{{form.year}} 年 <view class="chevron"/></view></picker>
+   </view>
+   <view class="cs-field"><text>品种</text><input class="cs-control" placeholder="如葡萄" value="{{form.crop}}" maxlength="40" bindinput="edit" data-key="crop" disabled="{{busy || locked}}"/></view>
+   <view class="cs-field"><text>乡镇或街道</text><input class="cs-control" placeholder="如赛岐镇" value="{{form.town}}" maxlength="60" bindinput="edit" data-key="town" disabled="{{busy || locked}}"/></view>
+   <view class="cs-field"><text>面积（亩）</text><input class="cs-control" placeholder="最多三位小数" type="digit" value="{{form.areaMu}}" maxlength="14" bindinput="edit" data-key="areaMu" disabled="{{busy || locked}}"/></view>
+  </view>
+  <checkbox-group class="cs-card" bindchange="consent">
+   <label class="cs-opt"><checkbox value="agree" checked="{{agree}}" disabled="{{busy || locked}}" color="#31532b"/><view>本人自愿参加候选，允许本中心将登记资料用于调查选点。</view></label>
+   <label class="cs-opt"><checkbox value="assist" checked="{{assist}}" disabled="{{busy || locked}}" color="#31532b"/><view><text class="cs-tag">可选</text> 授权本中心经办人按已核对的台账，代录 {{form.year}} 年{{form.crop || '本品种'}}的成本和产出。</view></label>
+   <view class="cs-meta">代录需由另一人复核。此授权不开放个人购货明细，只能在本次登记时选择，撤回参与后失效。</view>
+  </checkbox-group>
+  <view wx:if="{{notice}}" class="cs-info">{{notice}}</view>
+  <button wx:if="{{!conflict}}" class="primary gap" bindtap="submit" disabled="{{busy}}">{{busy?'正在提交…':locked?'重试原申请':assist?'登记并授权代录':'仅登记参与意愿'}}</button>
+  <button wx:if="{{locked}}" class="secondary" bindtap="reload" disabled="{{busy}}">返回列表刷新</button>
+  <button wx:else class="secondary" bindtap="cancel" disabled="{{busy}}">取消登记</button>
+ </block>
+ <block wx:elif="{{selected}}">
+  <view class="title">{{stage==='withdraw'?'确认撤回参与':'调查档案'}}</view>
+  <view class="cs-card">
+   <view class="cs-title">{{selected.year}} 年 · {{selected.crop}}</view>
+   <view class="cs-meta">{{selected.subject}} · {{selected.town}}</view>
+   <view class="kv gap"><text>登记面积</text><text>{{selected.area}} 亩</text></view>
+   <view class="kv"><text>参与进度</text><text>{{selected.label}}</text></view>
+   <view class="kv"><text>中心代录</text><text>{{selected.closed?'已停止参与':selected.assist?'已授权本年度本品种':'未授权'}}</text></view>
+  </view>
+  <view wx:if="{{notice}}" class="cs-info">{{notice}}</view>
+  <block wx:if="{{stage==='withdraw'}}">
+   <view class="cs-info">撤回后将终止本次参与和代录授权，停止列入后续导出。历史资料保留供核查，同一年度和品种不能重新登记。</view>
+   <button wx:if="{{!locked}}" class="primary gap" bindtap="cancel" disabled="{{busy}}">保留参与</button>
+   <button wx:if="{{!conflict}}" class="secondary cs-warn" bindtap="submit" disabled="{{busy}}">{{busy?'正在撤回…':locked?'重试原撤回请求':'确认撤回参与'}}</button>
+   <button wx:if="{{locked}}" class="secondary" bindtap="reload" disabled="{{busy}}">返回列表刷新</button>
+  </block>
+  <block wx:else>
+   <view wx:if="{{selected.report}}" class="cs-card">
+    <view class="cs-row"><view class="cs-title">{{selected.closed?'历史汇总':'年度实际汇总'}}</view><text class="cs-tag">{{selected.report.label}}</text></view>
+    <view class="cs-meta">第 {{selected.report.revision}} 版 · {{selected.report.assisted?'中心代录':'主体填报'}}</view>
+    <view wx:if="{{selected.report.evidence}}" class="cs-meta">台账核对凭据 {{selected.report.evidence}}</view>
+    <view wx:if="{{selected.report.note}}" class="cs-info">复核意见　{{selected.report.note}}</view>
+    <view class="cs-summary"><view>成本合计（元）</view><view class="cs-total">{{selected.report.total}}</view></view>
+    <view class="kv"><text>实际面积</text><text>{{selected.report.area}} 亩</text></view>
+    <view class="kv"><text>实际产量</text><text>{{selected.report.kg}} 公斤</text></view>
+    <view class="kv"><text>产值</text><text>{{selected.report.output}} 元</text></view>
+    <view wx:for="{{selected.report.entries}}" wx:key="name" class="kv"><text>{{item.name}}</text><text>{{item.value}} 元</text></view>
+    <view class="cs-meta">如有差异，请与服务中心核对原始台账。这里仅显示最近一次填报。</view>
+   </view>
+   <view wx:else class="cs-info">{{selected.closed?'已停止参与，没有填报记录。':selected.status!=='confirmed'?'调查对象由主管部门选定，确认后才能填报。':selected.assist?'尚未填报。请与中心核对年度台账后再由经办人代录。':'尚未填报。可在网页工作台的成本调查中自行填报。'}}</view>
+   <button class="primary gap" bindtap="reload">返回调查列表</button>
+   <button wx:if="{{!selected.closed}}" class="cs-link cs-warn" bindtap="askWithdraw">撤回参与</button>
+  </block>
+ </block>
+</view>

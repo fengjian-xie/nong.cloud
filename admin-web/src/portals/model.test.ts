@@ -19,7 +19,7 @@ describe('多角色共用底座与业务边界', () => {
   })
   it('11种角色有唯一入口，植保复用服务并保留专业模块', () => {
     expect(new Set(roles.map(r => r.id)).size).toBe(11)
-    expect(getRole('protection')?.modules).toEqual(['services', 'protection', 'assets', 'value-collaboration'])
+    expect(getRole('protection')?.modules).toEqual(['field-visits', 'services', 'protection', 'assets', 'value-collaboration'])
     expect(getRole('invalid')).toBeUndefined()
   })
   it('种植户、合作社只获取授权地块，撤销家庭查看后不返回档案', () => {

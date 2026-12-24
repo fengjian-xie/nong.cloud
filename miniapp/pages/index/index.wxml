@@ -1,10 +1,55 @@
 <view class="page">
- <view class="brand"><image class="brand-icon" mode="aspectFit" src="/assets/vi-mark.png"/><view><text class="brand-name">乡桥</text><text class="muted small">连接乡土，共享丰收</text></view></view>
- <text class="title">把每一季耕耘，<text class="headline-line">连接到丰收。</text></text>
- <view class="intro muted">服务产业带的小农户、合作社和农事服务主体。</view>
- <image class="media" src="/assets/fuan-farm.jpg" mode="aspectFill"/><view class="small muted gap">福安葡萄产区 · 用户提供的资料影像，非直播</view>
- <button class="primary gap" bindtap="goWorkspace">进入我的工作台</button>
- <view class="surface"><text class="heading">从这里，进入乡桥。</text><button class="row" bindtap="goFarm"><view><text>乡桥农场</text><view class="small muted">看生产、留意向、跟踪一季耕耘</view></view><view class="chevron"/></button><button class="row" bindtap="goApplication"><view><text>加入农事中心</text><view class="small muted">查看角色、准入与执行标准</view></view><view class="chevron"/></button><button class="row" bindtap="about"><text>了解乡桥</text><view class="chevron"/></button></view>
- <view class="surface"><text class="heading">一张农事卡，留下真实记录。</text><image src="/assets/card.jpg" class="media" mode="aspectFit"/><view class="small muted">研发示意，非量产实物。开工、收工、A/B/C五键；GPS、离线存储、蓝牙同步、NFC服务关联。</view><view class="note">农户平台服务免费。办卡100元/张，补卡100元/张；商品与实际服务另行约定。</view></view>
- <view class="demo-foot">交互演示 · 不接真实硬件、付款或合同</view>
+ <view class="mast"><image class="field-logo" mode="aspectFit" src="/assets/mobile.png"/><text>农事综合服务平台</text></view>
+ <view class="xq-directory">
+  <view class="xq-group"><text>农事服务</text><button bindtap="openServices">全部服务 <view class="chevron"/></button></view>
+  <view class="xq-entries">
+   <button wx:for="{{serviceMenu}}" wx:key="id" data-id="{{item.id}}" bindtap="openService" class="xq-entry xq-{{item.id}}">
+    <image class="xq-symbol" mode="aspectFit" src="{{item.icon}}"/>
+    <view class="xq-item-copy"><view>{{item.title}}</view><view wx:if="{{item.sub}}" class="xq-desc">{{item.id==='records' && pendingCount ? pendingCount+' 条待处理' : item.sub}}</view></view>
+    <view wx:if="{{item.id==='standards'}}" class="chevron"/>
+   </button>
+  </view>
+  <view class="xq-group"><text>农产品供应链</text></view>
+  <button class="xq-entry xq-supply" bindtap="openService" data-id="supply">
+   <image class="xq-symbol" mode="aspectFit" src="/assets/配送.png"/>
+   <view class="xq-item-copy"><view>县域农产品供销信息共享</view><view class="xq-desc">供应 · 求购 · 批次与交付单</view></view>
+   <view class="chevron"/>
+  </button>
+ </view>
+ <view class="farm-card-section">
+  <button class="farm-card" bindtap="flipCard" aria-label="{{cardBack ? '农事卡背面，点击查看正面' : '农事卡正面，点击查看背面'}}">
+   <view class="farm-card-frame">
+    <image class="farm-card-face" mode="aspectFit" src="{{cardBack ? '/assets/farm-card-back.png' : '/assets/farm-card-front.png'}}"/>
+   </view>
+   <view class="farm-card-caption"><text>样卡 · {{cardBack ? '背面' : '正面'}}</text><text class="farm-card-toggle">点击查看{{cardBack ? '正面' : '背面'}}</text></view>
+  </button>
+  <view class="home-actions">
+   <button class="primary card-route" bindtap="openCards">{{cardAction}}</button>
+   <button class="secondary" wx:if="{{showVisits}}" bindtap="openVisits">农事记录</button>
+  </view>
+ </view>
+ <text class="title">田间到交付</text>
+ <view class="tasks">
+  <button wx:for="{{tasks}}" wx:key="name" bindtap="choose" data-index="{{index}}" class="{{active === item.name ? 'chosen' : ''}}">
+   <image class="task-icon" mode="aspectFit" src="{{item.icon}}"/><text>{{item.name}}</text>
+  </button>
+ </view>
+ <view wx:if="{{active}}" class="task-detail">
+  <text class="heading">{{active}}</text><view>{{guide}}</view>
+  <button class="secondary" bindtap="goWorkspace">进入工作台查看可办业务</button>
+ </view>
+ <view wx:if="{{!online}}" class="recent"><view class="mast"><text>最近的批次</text><text class="flag">{{batch ? '本机演示' : '示例'}}</text></view>
+ <view>{{batch || '葡萄　/　试用批次 01'}}</view>
+ <view class="small muted">{{batch ? weight + ' kg · 待核对收货重量' : '待核对收货重量'}}</view>
+ <view wx:if="{{editing}}">
+  <view class="label gap">品种与批次</view><input class="input" value="{{draft}}" bindinput="changeBatch" placeholder="例如 巨峰葡萄 01"/>
+  <view class="label gap">净重（kg）</view><input class="input" type="digit" value="{{kg}}" bindinput="changeWeight" placeholder="请输入过磅净重"/>
+  <view class="small muted gap">仅保留本页最近一笔演示，离开小程序后可能丢失。</view>
+  <button class="primary gap" bindtap="save">确认演示记录</button>
+  <button class="secondary" bindtap="edit">取消</button>
+ </view>
+ <button wx:else class="primary gap" bindtap="edit">记录一笔收货</button></view>
+ <button class="secondary" bindtap="goWorkspace">进入我的工作台</button>
+ <view class="surface"><text class="heading">更多服务</text><button class="row" bindtap="goFarm"><view><text>乡桥农场</text><view class="small muted">看生产、留意向、跟踪一季耕耘</view></view><view class="chevron"/></button><button class="row" bindtap="goApplication"><view><text>加入农事中心</text><view class="small muted">查看角色、准入与执行标准</view></view><view class="chevron"/></button><button class="row" bindtap="about"><text>了解乡桥</text><view class="chevron"/></button></view>
+ <image class="media gap" src="/assets/fuan-farm.jpg" mode="aspectFill"/><view class="small muted gap">福安葡萄产区 · 资料影像</view><view class="demo-foot">交互演示 · 不接真实硬件、付款或合同</view>
 </view>

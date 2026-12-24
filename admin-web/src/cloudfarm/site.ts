@@ -15,6 +15,7 @@ export const findPlot = (id: string) => plots.find(plot => plot.id === id)
 export const records = [
   { title: '萌芽期观察', description: '气温回升，葡萄开始萌芽，观察长势与新梢情况。' },
   { title: '花期管理', description: '进入花期，进行疏花、通风等田间管理。' },
+  { title: '田间作业回访', description: '本条示例已核实一次喷洒作业。仅展示经授权的作业摘要，设备轨迹、个人信息与回访原话保留在内部台账。' },
   { title: '采收准备', description: '果实逐步转色，开展采收前的园区清理与设备检查。' },
 ] as const
 

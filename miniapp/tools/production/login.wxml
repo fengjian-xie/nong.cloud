@@ -1,0 +1,9 @@
+<view class="page online">
+ <image class="mark" mode="aspectFit" src="/assets/mobile.png"/>
+ <view class="title">登录乡桥</view>
+ <view class="muted">使用已绑定的微信账号进入「{{target}}」。服务中心核验身份后，您可以查看相应地块和业务。</view>
+ <view wx:if="{{error}}" class="error">{{error}}</view>
+ <button class="primary gap" disabled="{{busy}}" bindtap="login">{{busy?'登录中…':'微信登录'}}</button>
+ <button wx:if="{{canSwitch}}" class="secondary" bindtap="workspace">去工作台切换身份</button>
+ <button class="secondary" bindtap="home">返回首页</button>
+</view>

@@ -1,0 +1,48 @@
+.xt-desk {scroll-margin-top:90px}
+.xt-desk button.xt-back {margin-bottom:15px}
+.xt-desk .xt-plot {display:flex;align-items:center;gap:10px;font-size:14px}
+.xt-plot select {max-width:min(260px,55cqi);text-overflow:ellipsis}
+.xt-grid {display:grid;grid-template-columns:minmax(260px, .82fr) minmax(0,1.28fr);align-items:start;gap:20px}
+.xt-device,.xt-list,.xt-form,.xt-credentials {border:1px solid #dedfce;border-radius:14px;padding:clamp(16px,2.2cqi,28px);background:#fffef9}
+.xt-device {background:#233821;color:#fcf6e9;position:relative;overflow:hidden}
+.xt-device>span {display:flex;align-items:center;gap:8px;letter-spacing:.1em;font-size:13px}
+.xt-device .xt-sketch {width:100%;height:clamp(152px,20cqi,235px);display:block;margin:8px 0}
+.xt-device strong,.xt-desk .xt-form h2 {font:900 24px/1.45 var(--vi-serif,"Songti SC",serif)}
+.xt-desk .xt-device p {margin-top:6px;font-size:13px;color:#dbdfcf}
+.xt-list,.xt-credentials {margin-top:16px}
+.xt-list .fv-between {gap:4px}
+.xt-list p {font-size:14px;color:#58644e;padding-top:8px}
+.xt-desk button.xt-row {text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:8px;width:100%;margin-top:12px;padding:12px}
+.xt-desk button.xt-row[aria-current] {background:#e9efde;border-color:#73896a}
+.xt-row small,.xt-flow small {display:block}
+.xt-desk .xt-form,.xt-form fieldset,.xt-desk .xt-form label,.xt-desk .xt-credentials label {display:grid;gap:16px}
+.xt-form fieldset {padding:0;border:0}
+.xt-desk .xt-form label,.xt-desk .xt-credentials label {gap:6px;font-size:14px}
+.xt-desk .xt-form input:read-only:not([type=checkbox]) {background:#f2f0e6}
+.xt-desk .xt-form label.xt-flow {display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #d8decb;background:#f7f8f2;border-radius:8px;cursor:pointer}
+.xt-desk .xt-flow input {width:20px;min-height:20px;height:20px;accent-color:#233821}
+.xt-flow svg {margin-left:auto}
+.xt-form fieldset>small {margin-top:-10px}
+.xt-desk .xt-stop {color:white;background:#933515}
+.xt-desk .xt-foot {display:flex;gap:8px;color:#58644e;font-size:13px;line-height:1.7;border-top:1px solid #dedfce;padding-top:14px}
+.xt-foot svg {margin-top:3px}
+.xt-desk .xt-credentials {display:grid;gap:12px}
+.xt-credentials h3 {font-size:17px}
+.xt-credentials p {font-size:14px;color:#58644e}
+.xt-credentials .xt-secret {font:14px/1.5 ui-monospace,monospace;background:#f1f1e4;user-select:all;overflow-wrap:anywhere;padding:14px;border-radius:8px}
+.xt-desk .xt-form .fv-error,.xt-desk .xt-form .fv-notice {margin:0}
+@container visits (max-width:720px) {
+  .xt-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+  .xt-device {display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,32%);align-items:center;gap:5px}
+  .xt-device .xt-sketch {grid-column:2;grid-row:1/4;margin:0;height:auto}
+  .xt-device strong {font-size:clamp(17px,5.8cqi,23px)}
+  .xt-desk .xt-device p {margin:0}
+  .xt-list {margin-top:14px}
+  .xt-desk .xt-plot {gap:5px}
+}
+.xt-desk .xt-explain {font-size:14px;line-height:1.8;color:#55644d}
+.xt-telemetry {display:grid;grid-template-columns:minmax(0,1.5fr) auto;gap:10px 22px;font-size:14px;background:#f0f4eb;padding:12px 16px;border-radius:8px}
+.xt-telemetry small {display:block;color:#58644e}
+.xt-telemetry>span {grid-column:1/-1;color:#933515}
+.xt-desk .xt-secret {white-space:pre-wrap}
+.xt-credentials h3 {display:flex;gap:6px;align-items:center}

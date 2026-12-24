@@ -1,18 +1,18 @@
 /* Shared digital application of the supplied VI. Product UI stays scoped. */
 :root {
-  --vi-forest: #0F3D2E;
-  --vi-field: #3E9B5F;
-  --vi-gold: #E8B54A;
-  --vi-paper: #F4F2EA;
-  --vi-ink: #183D30;
-  --vi-muted: #536459;
-  --vi-line: #CDD4CB;
+  --vi-forest: #233821;
+  --vi-field: #8B9D78;
+  --vi-gold: #CC5826;
+  --vi-paper: #FCF6E9;
+  --vi-ink: #233821;
+  --vi-muted: #55614E;
+  --vi-line: #DAD9C8;
   --vi-sans: 'PingFang SC', 'Source Han Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
-  --vi-serif: var(--vi-sans);
+  --vi-serif: 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', SimSun, serif;
   --green-900: var(--vi-forest);
   --green-800: var(--vi-forest);
   --green-700: var(--vi-forest);
-  --green-600: var(--vi-field);
+  --green-600: #435D39;
   --green-100: #E8EFE7;
   --sage: var(--vi-field);
   --amber: var(--vi-gold);
@@ -28,7 +28,7 @@
 }
 body { background: var(--vi-paper); }
 :is(.xq-home, .cf-site, .work-login, .app-shell, .login-page) { font-family: var(--vi-sans); }
-:is(.xq-home, .cf-site, .work-login, .app-shell, .login-page, .api-site) :is(h1, h2) { font-family: var(--vi-sans); font-weight: 600; font-synthesis: none; }
+:is(.xq-home, .cf-site, .work-login, .app-shell, .login-page, .api-site) :is(h1, h2) { font-family: var(--vi-serif); font-weight: 900; font-synthesis: none; }
 :is(.xq-home, .cf-site, .work-login, .app-shell, .login-page) :is(button, input, select, textarea) { font-family: var(--vi-sans); }
 :is(.xq-home, .cf-site, .work-login, .app-shell, .login-page) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--vi-field); outline-offset: 4px; }
 
@@ -154,7 +154,7 @@ body { background: var(--vi-paper); }
 .app-shell :is(.panel, .farm-panel) { border-radius: 6px; box-shadow: none; }
 .app-shell .panel-head h2 { font-family: var(--vi-sans); font-size: 16px; }
 .app-shell .data-table th { background: #E8EFE7; color: var(--vi-muted); }
-.app-shell .farm-overview, .app-shell .portal-device-face { background: var(--vi-forest); color: var(--vi-paper); }
+.app-shell .farm-overview { background: var(--vi-forest); color: var(--vi-paper); }
 .app-shell .service-profile-head, .app-shell .video-preview { background: var(--vi-forest); }
 .app-shell .media-preview:not(.video-preview) { background: var(--vi-field); }
 .app-shell .plot-map-preview { background: var(--vi-paper); }
@@ -266,4 +266,76 @@ body { background: var(--vi-paper); }
   .cf-site .cf-header nav { gap: 24px; }
   .app-shell .topbar .portal-header-entry { display: none; }
   .app-shell .topbar .portal-switch select { max-width: 104px; }
+}
+
+/* 衔果版 · 县域服务入口 */
+.xq-home .xq-header-inner { min-height:82px; flex-wrap:nowrap }
+.xq-home .xq-brand .vi-lockup-image { width:166px }
+.field-nav { display:flex; gap:clamp(18px,3vw,46px); font-size:15px }
+.field-nav a { padding:8px 0; border-bottom:2px solid transparent }
+.field-nav a:hover,.field-nav a[aria-current] { border-color:var(--vi-gold) }
+.xq-home .xq-header .xq-text-button { background:var(--vi-forest); color:white; padding:10px 22px; border-radius:32px; font-size:15px; white-space:nowrap }
+.xq-home .xq-header .xq-text-button:hover { background:#435d39 }
+.xq-home .xq-county-platform { background:var(--vi-paper); border:0; padding:0 0 44px }
+.xq-home .xq-county-heading { flex-direction:column; align-items:start; gap:19px; justify-content:center; min-height:295px; position:relative; isolation:isolate }
+.xq-county-heading:before { content:''; position:absolute; inset:0 0 0 34%; background:url('/brand/orchard.png') center 68% / cover; mask-image:linear-gradient(90deg,transparent,#000 35%); z-index:-1 }
+.field-kicker { font-size:14px; font-weight:600; letter-spacing:.13em }
+.field-kicker:before { content:''; display:inline-block; width:9px; height:9px; background:var(--vi-gold); border-radius:50%; margin-right:12px }
+.xq-home .xq-county-heading h1 { font-size:clamp(32px,3.7vw,48px); line-height:1.2; letter-spacing:.025em; font-weight:900; font-family:var(--vi-serif) }
+.xq-home .xq-county-selector { width:min(415px,48%); gap:5px 8px }
+.xq-county-selector select { background:#fffdf5; border:1px solid #c6c8b3; border-radius:6px; padding:0 8px; font-size:15px }
+.xq-county-selector label { color:#515f48 }
+.xq-home .xq-county-workspace { margin-top:0; border-color:var(--vi-line); box-shadow:none; grid-template-columns:minmax(0,1fr); background:#fffdf7 }
+.xq-home .xq-county-tabs { display:grid; grid-template-columns:repeat(4,1fr); background:#f5efdf }
+.xq-home .xq-county-tabs button { grid-template-columns:40px 1fr; min-width:0; gap:6px 14px; padding:20px; min-height:100px; border-color:var(--vi-line) }
+.xq-home .xq-county-tabs button img { grid-row:1/3; align-self:center; width:40px }
+.xq-home .xq-county-tabs button strong { font-size:clamp(16px,1.4vw,20px); font-family:var(--vi-sans) }
+.xq-home .xq-county-tabs button small { color:#58634d; font-size:13px }
+.xq-home .xq-county-tabs button svg { display:none }
+.xq-home .xq-county-tabs button:hover { background:#ebe7d4 }
+.xq-home .xq-county-tabs button[aria-selected=true],.xq-home .xq-plot-detail { background:var(--vi-forest); color:white }
+.xq-home .xq-county-tabs button[aria-selected=true] img { filter:brightness(0) invert(1) }
+.xq-home .xq-county-tabs button[aria-selected=true] small { color:#eee9d8 }
+.xq-home .xq-county-tabs button[aria-selected=true]:before { border-color:var(--vi-gold) }
+.xq-home .xq-county-panel-head h3,.xq-home .xq-data-view h4 { color:var(--vi-forest) }
+.xq-home .xq-county-panel-head p { color:#9a421d }
+.field-tools summary { cursor:pointer; padding:14px 0; font-weight:600 }
+.xq-home .xq-county-map { background:#eff1e6 }
+.xq-home .xq-plot-detail :is(span,h4,dd,a) { color:var(--vi-paper) }
+.xq-home .xq-plot-detail dt { color:#d6dec8 }
+.xq-home .xq-plot-detail a { background:transparent; border:1px solid #8b9d78 }
+.app-shell .side-nav a.active { background:#385132; color:white }
+.app-shell .page-heading h1,.login-page h1 { font-family:var(--vi-serif); font-weight:900 }
+@media(max-width:1000px) {
+ .field-nav { display:none }
+ .xq-home .xq-county-tabs button { padding:14px; grid-template-columns:30px 1fr; gap:6px }
+ .xq-home .xq-county-tabs button small { display:none }
+ .xq-home .xq-county-tabs button img { grid-row:1 }
+ .xq-county-heading:before { inset:0 0 0 40% }
+}
+@media(max-width:760px) {
+ .xq-home .xq-header-inner { min-height:68px; gap:6px }
+ .xq-home .xq-header .xq-text-button { font-size:13px; padding:9px 13px }
+ .xq-home .xq-brand .vi-lockup-image { width:135px }
+ .xq-home .xq-county-heading { min-height:0; padding:20px 0 16px; gap:8px }
+ .xq-home .xq-county-heading h1 { font-size:clamp(26px,7.4vw,34px) }
+ .xq-home .xq-county-heading:before { display:none }
+ .xq-home .xq-county-heading > div:first-child { width:100% }
+ .xq-home .xq-county-heading > div:first-child:after { content:''; display:block; height:124px; background:url('/brand/orchard.png') center 65% / cover; mask-image:linear-gradient(transparent,#000 32%,#000 90%,transparent) }
+ .xq-home .xq-county-selector { width:100%; margin-top:0; gap:4px }
+ .xq-county-selector label { font-size:11px }
+ .xq-county-selector select { font-size:14px; padding:0 3px }
+ .xq-home .xq-county-tabs { grid-template-columns:1fr 1fr }
+ .xq-home .xq-county-tabs button { min-height:65px; padding:8px; grid-template-columns:25px 1fr; grid-template-rows:auto; align-items:center }
+ .xq-home .xq-county-tabs button strong { font-size:14px }
+ .xq-home .xq-county-panel { padding:14px }
+ .xq-home .xq-county-panel-head { align-items:start; flex-direction:column; gap:4px; padding-bottom:10px }
+ .xq-home .xq-county-panel-head h3 { font-size:22px }
+}
+.xq-home .xq-map-toolbar select { min-width:0; width:min(230px,48%); padding:0 8px }
+.xq-home .xq-map-toolbar > span { white-space:nowrap; color:var(--vi-muted) }
+.xq-home .xq-plot-detail a { padding:0 12px; border-radius:24px }
+@media(max-width:380px){ .xq-home .xq-map-toolbar { flex-wrap:wrap } }
+.login-page .primary-button,.work-login .work-enter,.api-page .api-hero-button,.xq-home .xq-solid-button {
+ background:var(--vi-forest); border-color:var(--vi-forest); color:white !important
 }

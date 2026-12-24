@@ -1,0 +1,23 @@
+.lc-workspace{background:#eff4ef;min-height:100dvh}
+.lc-workspace>[hidden]{display:none!important}
+.lc-switch{background:#fff;border-bottom:1px solid #dce4da}
+.lc-switch>div,.lc-switch nav,.lc-switch button{display:flex;align-items:center}
+.lc-switch>div{box-sizing:border-box;margin:auto;max-width:1400px;min-height:70px;padding:0 clamp(20px,3.5vw,48px);gap:32px}
+.lc-switch img{display:block;width:143px}
+.lc-switch nav{gap:9px;align-self:stretch}
+.lc-switch button{cursor:pointer;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:7px;background:none;color:#536255;font:600 16px/1.4 'PingFang SC','Microsoft YaHei',system-ui,sans-serif;padding:0 15px}
+.lc-switch svg{width:18px;height:18px}
+.lc-switch .lc-return{margin-left:auto;padding:0 4px;font-size:15px}
+.lc-switch button:hover{color:#204525;background:#f2f6f0}
+.lc-switch button:focus-visible{outline:3px solid #91ad86;outline-offset:2px}
+.lc-switch button[aria-current]{color:#204525;background:#e7f1e4}
+.lc-workspace .is-app.bi,.lc-workspace .lc-app{min-height:calc(100dvh - 71px)}
+.lc-workspace .is-app.bi>main{box-sizing:border-box;max-width:1400px;padding-inline:clamp(20px,3.5vw,48px)}
+@media(max-width:680px){
+ .lc-switch>div{min-height:0;flex-wrap:wrap;gap:6px;padding:6px 12px 10px}
+ .lc-switch img{width:112px}
+ .lc-switch nav{order:3;width:100%;gap:6px}
+ .lc-switch nav button{flex:1;font-size:15px;padding:0 4px}
+ .lc-workspace .is-app.bi>main{padding-inline:12px}
+}
+@media print{.lc-switch,#labtop{display:none!important}.lc-workspace{background:white;min-height:0}}

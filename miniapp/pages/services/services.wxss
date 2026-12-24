@@ -1,0 +1,26 @@
+.sv-page {word-break:break-all}
+.sv-page .primary,.sv-page .secondary {width:100%;border-radius:55rpx}
+.sv-mark {width:250rpx;height:85rpx}
+.sv-icon {width:60rpx;height:60rpx;flex-shrink:0}
+.sv-bar,.sv-actions,.sv-row,.sv-tabs {display:flex;align-items:center;justify-content:space-between;gap:16rpx}
+.sv-bar {color:#536149;font-size:26rpx}
+.sv-bar button {font-size:27rpx;min-width:90rpx;min-height:70rpx}
+.sv-hero {padding:30rpx 34rpx;background:#233821;color:#fffbee;border-radius:24rpx;margin:12rpx 0 20rpx}
+.sv-market {background:#f4d8b8;color:#553218}
+.sv-title {font-size:40rpx;line-height:1.35;font-family:"Source Han Serif SC","Songti SC",serif;font-weight:850}
+.sv-hint {font-size:26rpx;margin-top:12rpx}
+.sv-actions {margin:24rpx 0}
+.sv-actions button {flex:1;margin-top:0;min-width:0;font-size:28rpx}
+.sv-tabs {gap:4rpx;background:#ede9d8;border-radius:18rpx;padding:6rpx}
+.sv-tabs button {flex:1;min-width:0;font-size:26rpx;min-height:80rpx;border-radius:14rpx}
+.sv-active {color:#fffbee;background:#233821}
+.sv-row {width:100%;padding:25rpx 0;border-bottom:1rpx solid #d6d9c7;text-align:left;min-height:105rpx}
+.sv-row .heading,.sv-bar .heading {margin:0}
+.sv-row .muted,.sv-label {margin-top:12rpx}
+.sv-label {font-size:27rpx;padding:10rpx 0}
+.sv-contact {margin-top:18rpx;background:#f3f2e5;padding:15rpx 20rpx;border-radius:12rpx}
+.sv-line {background:#eaeade;border-radius:8rpx;margin:8rpx 0 20rpx}
+.sv-progress {height:10rpx;background:#e46629;border-radius:8rpx}
+.sv-check {width:46rpx;height:46rpx;border-radius:50%;border:2rpx solid #68735d;line-height:44rpx;text-align:center}
+.sv-done {color:#fffbee;background:#233821}
+.sv-product {font-weight:700;color:#233821;font-size:32rpx;flex:1}

@@ -1,0 +1,4 @@
+.xq-tag{border:1px solid #d7dacb;background:#fffdf7;border-radius:10px;padding:18px;margin:16px 0;font-size:14px;color:#233821;line-height:1.7}
+.xq-tag h3,.xq-tag>div{display:flex;align-items:center;gap:10px;margin:7px 0;flex-wrap:wrap}
+.xq-tag>div input,.xq-tag>div select{min-width:0;width:min(100%,270px);background:white;border:1px solid #cdd1bc;border-radius:6px;padding:10px}
+.xq-tag p[role=status]{background:#e6eadb;border-radius:6px;padding:10px}

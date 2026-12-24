@@ -11,7 +11,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /** Explicit local-only fixtures. Never runs in a production/default profile. */
-@Component @Profile("local")
+@Component @Profile("local") @org.springframework.core.annotation.Order(100)
 public class LocalBootstrap implements ApplicationRunner {
     private final JdbcTemplate db; private final AuthService auth; private final TransactionTemplate tx;
     private final boolean enabled; private final String password;

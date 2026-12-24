@@ -7,9 +7,26 @@ function setup(module,permissions,response){
  const page={...spec,data:structuredClone(spec.data),setData(v){Object.assign(this.data,v)}};page.onLoad({module});return {page,calls,api}
 }
 const pagination=items=>({items,total:21,page:1,size:20,hasNext:true})
-test('connected card screen reads current ABC and prepopulates the persisted configuration',async()=>{
- const {page}=setup('cards',['cards.read','cards.configure'],()=>pagination([{id:'card',status:'active',configuration:{A:'修剪',B:'灌溉',C:'巡田'},desiredConfigVersion:4,acknowledgedConfigVersion:0}]))
- await page.refresh();assert.equal(page.data.total,21);assert.equal(page.data.hasNext,true);assert.match(page.data.rows[0].configurationSummary,/A键：修剪/);page.configure({currentTarget:{dataset:{id:'card'}}});assert.deepEqual({...page.data.form},{A:'修剪',B:'灌溉',C:'巡田'});assert.equal(page.cardVersion,4)
+test('无键卡只读旧版历史，读取权限不授予填报或配置能力', async()=>{
+ const {page,calls}=setup('cards',['cards.read','cards.configure'],()=>pagination([{id:'card',status:'active',configuration:{A:'修剪',B:'灌溉',C:'巡田'},desiredConfigVersion:4,acknowledgedConfigVersion:0}]))
+ await page.refresh()
+ assert.equal(page.data.total,21)
+ assert.equal(page.data.hasNext,true)
+ assert.equal(page.configure,undefined)
+ assert.equal(page.saveConfiguration,undefined)
+ assert.equal(page.data.canOpenRecords,false)
+ await page.openRecords()
+ assert.equal(page.data.active.id,'cards')
+ await page.history({currentTarget:{dataset:{id:'card',kind:'configuration-history'}}})
+ assert.ok(calls.includes('/cards/card/configuration-history?page=1&size=10'))
+ assert.equal(page.data.detailRows[0].summary,'修剪 · 灌溉 · 巡田')
+})
+test('从联调卡片进入已有农事记录模块，保留服务端权限约束',async()=>{
+ const {page}=setup('cards',['cards.read','records.read'],()=>pagination([]))
+ await page.refresh()
+ await page.openRecords()
+ assert.equal(page.data.active.id,'records')
+ assert.equal(page.data.canCreate,false)
 })
 test('order controls depend on server availableActions rather than role or state alone',async()=>{
  const {page}=setup('orders',['services.claim'],()=>pagination([{id:'o',status:'claimed',availableActions:[],acceptanceNote:'另一主体的验收说明',plotName:'葡萄地块'}]))

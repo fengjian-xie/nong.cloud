@@ -1,13 +1,16 @@
 import { lazy, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { BrandMark } from '../brand/BrandLockup'
-import { ArrowUpRight, CheckCircle2, Plus, Radio, ShieldCheck } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { FieldDesk } from '../field/FieldDesk'
+import { PlotFenceView } from '../field/PlotFenceView'
+import { FarmCard } from '../brand/FarmCard'
+import cardTemplate from '../brand/farm-card-front.svg?raw'
+import { ArrowUpRight, CheckCircle2, MapPin, Plus, Radio, ShieldCheck } from 'lucide-react'
 import { useFarm } from '../farm/FarmProvider'
-import { available, costEstimate, money, now, operationOptions, uid } from '../farm/model'
-import type { Card, CostInput, Evidence } from '../farm/model'
+import { available, costEstimate, money, now, uid } from '../farm/model'
+import type { CostInput, Evidence } from '../farm/model'
 import { Modal, Panel, SearchField, Stats, Table, Tag } from '../farm/ui'
-import { getRole, moduleLabels, rolePath } from './config'
+import { getRole, hasModule, moduleLabels, rolePath } from './config'
 import type { ModuleId, Role } from './config'
 import { publicOffers, scopedBatches, scopedJobs, scopedPlots } from './model'
 import type { ServiceJob, ServiceProvider } from './model'
@@ -32,43 +35,120 @@ function ScopePlotSelect({ role, value, change }: { role: Role; value: string; c
 function Plots({ role }: { role: Role }) {
   const { state: farm } = useFarm(); const { state, farmCommit } = usePortal()
   const plots = scopedPlots(farm, state, role.id)
+  const [fence,showFence] = useState(false)
+  const mayFence = role.id==='farmer'||role.id==='cooperative'
   const [query, setQuery] = useState(''); const [selected, setSelected] = useState('')
   const [crop, setCrop] = useState(''); const [reason, setReason] = useState(''); const [evidence, setEvidence] = useState<Evidence[]>([])
   const visible = plots.filter(p => `${p.name}${p.crop}${p.owner}`.includes(query))
   function files(files: FileList | null, kind: Evidence['kind']) { setEvidence(es => [...es.filter(e => e.kind !== kind), ...Array.from(files || []).filter(f => f.type.startsWith(kind === 'image' ? 'image/' : 'video/')).map(f => ({ name: f.name, kind, size: f.size }))]) }
-  return <div className="farm-page"><Heading title={moduleLabels.plots} description="历年种植留档；作物变更必须带照片、视频，提交后由运营核验，不自我认证。"/><SearchField value={query} onChange={setQuery} placeholder="搜索授权地块、作物或社员"/>
-    <div className="portal-plot-grid">{visible.map(p => <article className="panel portal-plot" key={p.id}><div><Tag tone="gray">{p.season}</Tag><span>{p.id}</span></div><h2>{p.name}</h2><p>{p.owner} · {p.town}</p><h3>{p.crop}</h3><dl><div><dt>面积</dt><dd>{p.area} 亩</dd></div><div><dt>海拔 / 示例</dt><dd>{p.altitude} m</dd></div><div><dt>预计成熟</dt><dd>{p.harvest}</dd></div><div><dt>预估产量</dt><dd>{p.yieldKg.toLocaleString()} kg</dd></div></dl><p className="farm-hint">GPS测绘、面积与海拔采集接口待接入；当前不是实测数据。</p><details><summary>历年种植档案 · {p.archive.length}条</summary>{p.archive.map(a => <p key={a.year}>{a.year} · {a.crop} · {a.yieldKg.toLocaleString()} kg</p>)}</details><div className="portal-card-actions"><Tag tone={p.forecastPending ? 'amber' : 'green'}>{p.forecastPending ? '成熟期与产量待复核' : `档案 v${p.version}`}</Tag><button className="secondary-button" onClick={() => { setSelected(p.id); setCrop(p.crop); setReason(''); setEvidence([]) }}>申请种植变更</button></div></article>)}</div>
+  if (fence&&mayFence) return <PlotFenceView back="返回地块档案" close={()=>showFence(false)}/>
+  return <div className="farm-page"><Heading title={moduleLabels.plots} description="作物变更需提交照片和视频，由运营人员核验。" action={mayFence&&<button className="primary-inline" onClick={()=>showFence(true)}><MapPin size={16}/>电子围栏</button>}/><SearchField value={query} onChange={setQuery} placeholder="搜索授权地块、作物或社员"/>
+    <div className="portal-plot-grid">{visible.map(p => <article className="panel portal-plot" key={p.id}><div><Tag tone="gray">{p.season}</Tag><span>{p.id}</span></div><h2>{p.name}</h2><p>{p.owner} · {p.town}</p><h3>{p.crop}</h3><dl><div><dt>面积</dt><dd>{p.area} 亩</dd></div><div><dt>海拔 / 示例</dt><dd>{p.altitude} m</dd></div><div><dt>预计成熟</dt><dd>{p.harvest}</dd></div><div><dt>预估产量</dt><dd>{p.yieldKg.toLocaleString()} kg</dd></div></dl><p className="farm-hint">面积与海拔为档案示例，未进行实地测量。</p><details><summary>历年种植档案 · {p.archive.length}条</summary>{p.archive.map(a => <p key={a.year}>{a.year} · {a.crop} · {a.yieldKg.toLocaleString()} kg</p>)}</details><div className="portal-card-actions"><Tag tone={p.forecastPending ? 'amber' : 'green'}>{p.forecastPending ? '成熟期与产量待复核' : `档案 v${p.version}`}</Tag><button className="secondary-button" onClick={() => { setSelected(p.id); setCrop(p.crop); setReason(''); setEvidence([]) }}>申请种植变更</button></div></article>)}</div>
     {!visible.length && <div className="farm-empty">没有匹配的授权地块</div>}
     <Panel title="我的变更申请" caption="照片视频只保存文件名、类型、大小，未实际上传"><Table headers={['地块', '新作物', '原因', '附件', '状态']} empty={!farm.changes.some(c => plots.some(p => p.id === c.plotId))}>{farm.changes.filter(c => plots.some(p => p.id === c.plotId)).map(c => <tr key={c.id}><td>{c.plotId}</td><td>{c.crop}</td><td>{c.reason}</td><td>{c.evidence.length}个</td><td><Tag tone="amber">{c.status}</Tag></td></tr>)}</Table></Panel>
     {selected && <DialogForm title="申请种植变更" close={() => setSelected('')} submit={() => farmCommit(role.id, { type: 'cropChange', change: { id: uid('CHANGE'), plotId: selected, crop, reason, evidence } })}><label>新种植产品<input required value={crop} onChange={e => setCrop(e.target.value)}/></label><label>变更说明<textarea required minLength={5} value={reason} onChange={e => setReason(e.target.value)}/></label><label>照片（单张≤10MB）<input type="file" accept="image/*" multiple required onChange={e => files(e.target.files, 'image')}/></label><label>视频（单个≤100MB）<input type="file" accept="video/*" required onChange={e => files(e.target.files, 'video')}/></label></DialogForm>}
   </div>
 }
 
-function Records({ role }: { role: Role }) {
-  const { state: farm } = useFarm(); const { state } = usePortal(); const [query, setQuery] = useState('')
+function useCardScope(role: Role) {
+  const { state: farm } = useFarm()
+  const { state } = usePortal()
   const plots = scopedPlots(farm, state, role.id)
-  const rows = farm.records.filter(r => plots.some(p => p.id === (r.review?.plotId || r.plotId) && p.owner === r.farmer)).filter(r => `${r.id}${r.operation}${r.farmer}`.includes(query))
+  const cards = farm.cards.filter(card => plots.some(p => p.owner === card.farmer))
+  const records = farm.records.filter(r => plots.some(p => p.id === (r.review?.plotId || r.plotId) && p.owner === r.farmer))
   const receipts = state.sales.filter(s => plots.some(p => p.owner === s.customer))
-  return <div className="farm-page"><Heading title="农事记录" description="保留原始采集事件与核验结果。离线保存和低精度定位不冒充已核验记录。"/><SearchField value={query} onChange={setQuery} placeholder="搜索我的记录、作业或授权农户"/><Panel title="授权农事事件" caption="只显示农户身份与地块归属都匹配的示例记录"><Table headers={['采集时间', '作业 / 来源', '农户 / 地块', '定位精度', '同步与核验']} empty={!rows.length}>{rows.map(r => <tr key={r.id}><td>{r.at}<small>{r.id}</small></td><td>{r.operation}<small>{r.source} · 按键v{r.configVersion}</small></td><td>{r.farmer}<small>{r.review?.plotId || r.plotId}</small></td><td>{r.accuracy === null ? '未获取定位' : `±${r.accuracy} m`}</td><td><Tag tone={r.synced ? 'green' : 'amber'}>{r.synced ? '已同步' : '卡内离线'}</Tag> <Tag tone={r.status === '已核验' ? 'green' : 'amber'}>{r.status}</Tag></td></tr>)}</Table></Panel><Panel title="农资购买凭据" caption="门店销售可联动显示，但购买不代表已经在该地块施用"><Table headers={['时间', '商品 / 批次', '购买人', '数量', '登记金额']} empty={!receipts.length}>{receipts.map(s => <tr key={s.id}><td>{s.at}</td><td>{s.product}<small>{s.batch}</small></td><td>{s.customer}</td><td>{s.quantity} {s.unit}</td><td>¥{money(s.amount)}</td></tr>)}</Table></Panel></div>
+  return { plots, cards, records, receipts }
+}
+
+function Records({ role }: { role: Role }) {
+  const { cards, records, receipts } = useCardScope(role)
+  const [params] = useSearchParams()
+  const [query, setQuery] = useState('')
+  const cardId = params.get('card')
+  const selected = cards.find(card => card.id === cardId)
+  if (cardId !== null && !selected) return <Panel title="该农事卡不在授权范围内">
+    <Link to={rolePath(role.id, 'cards')}>查看已授权农事卡</Link>
+  </Panel>
+  const rows = records.filter(r => (!selected || (r.cardId === selected.id && r.farmer === selected.farmer)) &&
+    `${r.id}${r.operation}${r.farmer}${r.cardId}`.includes(query))
+  const purchases = receipts.filter(s => !selected || (s.cardId === selected.id && s.customer === selected.farmer))
+  return <div className="farm-page">
+    <Heading title="农事记录" description={selected ? `${selected.farmer} · ${selected.id} 关联的作业与购买凭据` : '查看已授权地块的作业与核验结果。'}
+      action={selected && <Link className="farm-link" to={rolePath(role.id, 'records')}>查看全部授权记录</Link>}/>
+    <Panel title="授权农事事件" caption="示例数据，仅展示农户与地块归属相符的记录。"
+      action={<SearchField value={query} onChange={setQuery} placeholder="搜索作业、农户或卡号"/>}>
+      <Table headers={['采集时间', '作业 / 来源', '农户 / 地块', '定位精度', '同步与核验']} empty={!rows.length}>
+        {rows.map(r => <tr key={r.id}>
+          <td>{r.at}<small>{r.id}</small></td>
+          <td>{r.operation}<small>{r.source} · {r.cardId}</small></td>
+          <td>{r.farmer}<small>{r.review?.plotId || r.plotId}</small></td>
+          <td>{r.accuracy === null ? '未获取定位' : `±${r.accuracy} m`}</td>
+          <td><Tag tone={r.synced ? 'green' : 'amber'}>{r.synced ? '已同步' : '待同步'}</Tag> <Tag tone={r.status === '已核验' ? 'green' : 'amber'}>{r.status}</Tag></td>
+        </tr>)}
+      </Table>
+    </Panel>
+    <Panel title="农资购买凭据" caption="凭据只记录购买，实际用量以田间作业记录为准。">
+      <Table headers={['时间', '商品 / 批次', '购买人', '数量', '登记金额']} empty={!purchases.length}>
+        {purchases.map(s => <tr key={s.id}><td>{s.at}</td><td>{s.product}<small>{s.batch}</small></td><td>{s.customer}</td><td>{s.quantity} {s.unit}</td><td>¥{money(s.amount)}</td></tr>)}
+      </Table>
+    </Panel>
+    {!selected && <ServiceEvidence role={role}/>}
+  </div>
 }
 
 function Cards({ role }: { role: Role }) {
-  const { state: farm } = useFarm(); const { state, farmCommit } = usePortal()
-  const owners = scopedPlots(farm, state, role.id).map(p => p.owner)
-  const cards = farm.cards.filter(c => owners.includes(c.farmer))
-  const [selected, setSelected] = useState<Card | null>(null); const [keys, setKeys] = useState<Card['keys']>(['施肥', '灌溉', '修剪'])
-  const editable = role.id !== 'family' || state.family.configure
-  return <div className="farm-page"><Heading title={role.id === 'cooperative' ? '社员农事卡' : '我的农事卡'} description="开工 / 收工为固定按键，A、B、C可配置；官网与小程序将使用同一配置版本接口。"/><div className="portal-plot-grid">{cards.map(c => <article className="panel portal-card-device" key={c.id}><div className="portal-device-face"><div><SproutMark/><Tag>{c.status}</Tag></div><h2>乡桥农事记录卡</h2><p>{c.farmer} · {c.id}</p><div className="portal-physical-keys"><span>开工</span>{c.keys.map((k, i) => <span key={i}><strong>{['A', 'B', 'C'][i]}</strong>{k}</span>)}<span>收工</span></div><small>GPS定位 · 蓝牙同步 · NFC衔接 / 实物未接入</small></div><dl className="portal-device-info"><div><dt>电量 / 示例</dt><dd>{c.battery}%</dd></div><div><dt>待上传</dt><dd>{c.pending}条</dd></div><div><dt>云端配置</dt><dd>v{c.version}</dd></div><div><dt>设备回执</dt><dd>v{c.deviceVersion}</dd></div></dl><p className="farm-hint">上次同步：{c.lastSync}。配置下发不代表实物已更新。</p><div className="portal-card-actions"><button className="secondary-button" disabled={!editable || c.status !== '已激活'} onClick={() => { setSelected(c); setKeys([...c.keys]) }}>设置A/B/C</button><button className="primary-button" disabled={!editable || c.status !== '已激活'} onClick={() => farmCommit(role.id, { type: 'sync', id: c.id })}>模拟蓝牙同步</button></div></article>)}</div>{!editable && <div className="farm-warning">您只有查看权限；请由种植户在“家庭授权”中开放卡片代办。</div>}{!cards.length && <div className="farm-empty">当前授权范围没有绑定卡片。首次激活需本人同意并由运营端完成绑定。</div>}
-    {selected && <DialogForm title="设置A/B/C作业键" close={() => setSelected(null)} submit={() => farmCommit(role.id, { type: 'configure', id: selected.id, keys })}><p>{selected.farmer} · {selected.id}</p>{keys.map((key, index) => <label key={index}>{['A', 'B', 'C'][index]}键作业<select value={key} onChange={e => setKeys(previous => previous.map((v, i) => i === index ? e.target.value : v) as Card['keys'])}>{operationOptions.map(o => <option key={o}>{o}</option>)}</select></label>)}<p className="farm-hint">新配置需蓝牙连接时同步到卡。旧记录始终保留采集时的配置版本。</p></DialogForm>}
+  const { cards, plots, records, receipts } = useCardScope(role)
+  const [query, setQuery] = useState('')
+  const visible = cards.filter(card => `${card.farmer}${card.id}`.toLowerCase().includes(query.trim().toLowerCase()))
+  return <div className="farm-page portal-wallet">
+    <Heading title={role.id === 'cooperative' ? '社员农事卡' : '我的农事卡'}
+      description={role.id === 'family' ? '在家人授权范围内查看农事卡、生产记录和购买凭据。' : '出示农事卡可核对身份。在小程序里查看作业线索和已核实的记录。'}
+      action={cards.length > 1 && <SearchField value={query} onChange={setQuery} placeholder="搜索持卡人或卡号"/>}/>
+    {visible.map(card => {
+      const fields = plots.filter(p => p.owner === card.farmer)
+      const count = records.filter(r => r.cardId === card.id && r.farmer === card.farmer).length
+      const purchases = receipts.filter(s => s.cardId === card.id && s.customer === card.farmer).length
+      const selectedPath = `${rolePath(role.id, 'records')}?card=${encodeURIComponent(card.id)}`
+      return <article className="portal-credential" aria-label={`${card.farmer}的农事卡`} key={card.id}>
+        <FarmCard cardId={card.id} frontImage={personalizedCard(card.id)}/>
+        <div className="portal-credential-copy">
+          <header>
+            <h2>{card.farmer}</h2>
+            <Tag tone={card.status === '已激活' ? 'green' : card.status === '已挂失' ? 'red' : 'gray'}>{card.status}</Tag>
+          </header>
+          <p className="portal-credential-id">{card.id}</p>
+          <ul>{fields.map(field => <li key={field.id}>
+            <MapPin aria-hidden="true" size={18}/>
+            <span><strong>{field.name}</strong><small>{field.season} · {field.crop} · {field.area} 亩</small></span>
+          </li>)}</ul>
+          <Link className="portal-credential-records" to={selectedPath}>
+            <span>查看本卡记录<small>{count} 条农事记录 · {purchases} 张农资凭据</small></span>
+            <ArrowUpRight size={19} aria-hidden="true"/>
+          </Link>
+          <div className="portal-credential-links">
+            {hasModule(role, 'plots') && <Link to={rolePath(role.id, 'plots')}>查看地块</Link>}
+            {hasModule(role, 'services') && <Link to={rolePath(role.id, 'services')}>办理农事服务</Link>}
+            {hasModule(role, 'authorization') && <Link to={rolePath(role.id, 'authorization')}>查看家庭授权</Link>}
+          </div>
+        </div>
+      </article>
+    })}
+    {!visible.length && <div className="farm-empty">{cards.length ? '未找到匹配的持卡人或卡号' : '当前授权范围没有绑定卡片。请联系运营人员核对绑定信息。'}</div>}
   </div>
 }
-function SproutMark() { return <span className="portal-device-brand"><BrandMark reverse/> 乡桥农业 · nong.cloud</span> }
+
+// 仅替换母版的卡号文本。非标准编号在卡下完整列出，避免挤出卡面。
+function personalizedCard(id: string) {
+  const number = /^[A-Za-z0-9-]{1,12}$/.test(id) ? id : '—'
+  const svg = cardTemplate.replace(/(<text\b[^>]*\bid="card-number"[^>]*>)[^<]*(<\/text>)/, (_, open, close) => open + number + close)
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+}
 
 function ServiceEvidence({ role }: { role: Role }) {
   const { state: farm } = useFarm(); const { state } = usePortal()
   const plots = scopedPlots(farm, state, role.id)
   const jobs = state.services.filter(j => j.completion && (plots.some(p => p.id === j.plotId) || scopedJobs(state, role.id).some(own => own.id === j.id)))
-  return <div className="farm-page portal-evidence"><Panel title="关联服务履约凭据" caption="完工说明、专业明细与委托方验收分开保存；不覆盖农事卡原始事件，不等同质量认证"><Table headers={['作业 / 地块', '服务主体', '完工说明', '状态', '专业记录']} empty={!jobs.length}>{jobs.map(j => <tr key={j.id}><td>{j.operation}<small>{j.plotId} · {j.id}</small></td><td>{getRole(j.provider)?.actor}</td><td>{j.completion}</td><td><Tag tone={j.status === '已完成' ? 'green' : 'amber'}>{j.status}</Tag></td><td>{j.provider === 'protection' ? <details><summary>查看植保凭据</summary>{state.protection.filter(p => p.jobId === j.id).map(p => <p className="portal-proof" key={p.id}>{p.product} · 批次 {p.batch}<br/>总量 {p.amount} {p.unit} · 面积 {p.area}亩<br/>标签安全间隔 {p.safetyDays}天<br/>{p.note}<br/>登记时间 {p.at}</p>)}</details> : '通用完工说明；实物凭据未接入'}</td></tr>)}</Table></Panel></div>
+  return <div className="farm-page portal-evidence"><Panel title="关联服务履约凭据" caption="完工说明、专业明细与委托方验收分开保存；保留原始农事记录，不等同质量认证"><Table headers={['作业 / 地块', '服务主体', '完工说明', '状态', '专业记录']} empty={!jobs.length}>{jobs.map(j => <tr key={j.id}><td>{j.operation}<small>{j.plotId} · {j.id}</small></td><td>{getRole(j.provider)?.actor}</td><td>{j.completion}</td><td><Tag tone={j.status === '已完成' ? 'green' : 'amber'}>{j.status}</Tag></td><td>{j.provider === 'protection' ? <details><summary>查看植保凭据</summary>{state.protection.filter(p => p.jobId === j.id).map(p => <p className="portal-proof" key={p.id}>{p.product} · 批次 {p.batch}<br/>总量 {p.amount} {p.unit} · 面积 {p.area}亩<br/>标签安全间隔 {p.safetyDays}天<br/>{p.note}<br/>登记时间 {p.at}</p>)}</details> : '通用完工说明；实物凭据未接入'}</td></tr>)}</Table></Panel></div>
 }
 
 function Costs({ role }: { role: Role }) {
@@ -192,7 +272,7 @@ function Lab({ role, reportsOnly = false }: { role: Role; reportsOnly?: boolean 
 
 function Authorization({ role }: { role: Role }) {
   const { state, commit } = usePortal(); const [permissions, setPermissions] = useState(state.family)
-  return <div className="farm-page"><Heading title="家庭授权" description="林春梅 → 林晓。正式授权须本人身份验证与留痕，本原型不把切换演示角色视为真实授权。"/><Panel title={role.id === 'farmer' ? '由本人决定子女可以做什么' : '查看我的代办权限'} caption="子女不能自行提权；关闭查看会同时撤销卡片代办与记录整理"><form className="farm-form" onSubmit={e => { e.preventDefault(); commit(role.id, { type: 'family', permissions }) }}>{([{ key: 'view', label: '查看农事记录与绑定卡片' }, { key: 'configure', label: '代办A/B/C设置与蓝牙同步' }, { key: 'stories', label: '整理nong.cloud产季记录草稿' }] as const).map(p => <label className="portal-permission" key={p.key}><span><ShieldCheck size={20}/>{p.label}</span><input type="checkbox" aria-label={p.label} disabled={role.id !== 'farmer' || (p.key !== 'view' && !permissions.view)} checked={role.id === 'farmer' ? permissions[p.key] : state.family[p.key]} onChange={e => setPermissions(previous => p.key === 'view' && !e.target.checked ? { view: false, configure: false, stories: false } : { ...previous, [p.key]: e.target.checked })}/></label>)}{role.id === 'farmer' && <button className="primary-button">保存家庭授权</button>}</form></Panel><p className="farm-hint">正式端应支持授权期限、委托凭据、撤销与审计。记录草稿不等于公开发布，公开前另行确认照片、位置和隐私。</p></div>
+  return <div className="farm-page"><Heading title="家庭授权" description="林春梅 → 林晓。正式授权须本人身份验证与留痕，本原型不把切换演示角色视为真实授权。"/><Panel title={role.id === 'farmer' ? '由本人决定子女可以做什么' : '查看我的代办权限'} caption="子女不能自行提权；关闭查看会同时撤销记录整理权限"><form className="farm-form" onSubmit={e => { e.preventDefault(); commit(role.id, { type: 'family', permissions }) }}>{([{ key: 'view', label: '查看农事记录与绑定卡片' }, { key: 'stories', label: '整理nong.cloud产季记录草稿' }] as const).map(p => <label className="portal-permission" key={p.key}><span><ShieldCheck size={20}/>{p.label}</span><input type="checkbox" aria-label={p.label} disabled={role.id !== 'farmer' || (p.key !== 'view' && !permissions.view)} checked={role.id === 'farmer' ? permissions[p.key] : state.family[p.key]} onChange={e => setPermissions(previous => p.key === 'view' && !e.target.checked ? { view: false, configure: false, stories: false } : { ...previous, [p.key]: e.target.checked })}/></label>)}{role.id === 'farmer' && <button className="primary-button">保存家庭授权</button>}</form></Panel><p className="farm-hint">正式端应支持授权期限、委托凭据、撤销与审计。记录草稿不等于公开发布，公开前另行确认照片、位置和隐私。</p></div>
 }
 
 function Stories({ role }: { role: Role }) {
@@ -211,8 +291,13 @@ export function RolePage({ role, module }: { role: Role; module: ModuleId }) {
   if (role.id === 'family' && !state.family.view && module !== 'authorization') return <Panel title="家庭授权已撤销"><p>当前不能查看生产记录或执行代办。请由种植户本人重新授权。</p><Link to={rolePath(role.id, 'authorization')}>查看授权状态 →</Link></Panel>
   if (module.startsWith('value-') && isValueView(module.slice(6))) return <RoleValuePage role={role} view={module.slice(6) as ValueView}/>
   switch (module) {
+    case 'field-visits': {
+      const {id}=role
+      if (id==='farmer'||id==='cooperative'||id==='team'||id==='family'||id==='protection') return <FieldDesk role={id}/>
+      return null
+    }
     case 'plots': return <Plots role={role}/>
-    case 'records': return <><Records role={role}/><ServiceEvidence role={role}/></>
+    case 'records': return <Records role={role}/>
     case 'cards': return <Cards role={role}/>
     case 'costs': return <Costs role={role}/>
     case 'services': return <><Services role={role}/><ServiceEvidence role={role}/></>

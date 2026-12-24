@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),cryp
 const root=path.resolve(__dirname,'..'),destination=path.resolve(process.argv[2]||path.join(root,'../output/releases/2026-10-06-architecture-v4.1/deployment/miniapp-preview.tar.gz'))
 if(fs.existsSync(destination))throw new Error('演示发布包已存在，请换版本，不能覆盖')
 const config=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')),files={}
-const sources=['app.wxss',...['catalog','session','connection','module-ui','address','farm-data','message-ui','support','value-data','business-groups','business-groups-data'].map(n=>'utils/'+n+'.js'),...config.pages.flatMap(p=>['.js','.json','.wxss','.wxml'].map(e=>p+e)),...['js','wxml','wxss'].map(e=>'components/identity-switcher/index.'+e)]
+const sources=['app.wxss',...['catalog','session','connection','module-ui','address','farm-data','message-ui','support','value-data','business-groups','business-groups-data','services', 'services-local', 'delivery', 'delivery-demo', 'input-sales', 'origin-buy', 'cost-survey', 'county', 'plot-fence', 'field-visits'].map(n=>'utils/'+n+'.js'),...config.pages.flatMap(p=>['.js','.json','.wxss','.wxml'].map(e=>p+e)),...['js','wxml','wxss'].map(e=>'components/identity-switcher/index.'+e)]
 for(const source of sources)files[source]=fs.readFileSync(path.join(root,source),'utf8')
 const stage=fs.mkdtempSync(path.join(os.tmpdir(),'xiangqiao-static-preview-')),out=path.join(stage,'prototype')
 fs.mkdirSync(path.join(out,'preview'),{recursive:true})

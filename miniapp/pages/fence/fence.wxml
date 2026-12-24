@@ -1,0 +1,77 @@
+<view class="page fence">
+ <view wx:if="{{blocked}}" class="empty">
+  <text>{{error}}</text><button class="primary gap" bindtap="workspace">返回工作台</button>
+ </view>
+ <block wx:else>
+  <view class="fp-line small muted"><text>{{org}}</text><text class="fp-tag">{{demo?'本机演示':'数据库联调'}}</text></view>
+  <picker wx:if="{{plots.length}}" class="fp-select" range="{{names}}" value="{{plotIndex}}" bindchange="choose" disabled="{{busy}}">
+   <view class="fp-line"><text class="fp-title">{{plotIndex > -1 ? names[plotIndex] : '选择地块'}}</text><text class="fp-tag">换地块 ﹀</text></view>
+  </picker>
+  <block wx:if="{{ready}}">
+   <view class="fp-hint">{{tracking ? '点击地图模拟行进路线，每个点间隔 1 分钟。' : !writable ? '当前身份只可查看已保存的边界。' : '沿地块边缘依次点选 3 至 128 个顶点，自动闭合。'}}</view>
+   <map class="fp-map" id="plot-map" latitude="{{center.lat}}" longitude="{{center.lng}}" scale="{{zoom}}" enable-zoom="{{true}}" enable-scroll="{{true}}" enable-satellite="{{satellite}}" polygons="{{polygons}}" polyline="{{polyline}}" circles="{{circles}}" bindtap="tap"/>
+   <view class="fp-line fp-tools">
+    <button bindtap="zoomBy" data-by="-1" aria-label="缩小">－</button>
+    <button bindtap="zoomBy" data-by="1" aria-label="放大">＋</button>
+    <button bindtap="fit">居中</button>
+    <button wx:if="{{!gridOnly}}" bindtap="baseMap">{{satellite?'标准图':'卫星图'}}</button>
+    <button wx:if="{{writable || tracking}}" bindtap="undo" disabled="{{busy || !coordinates.length || reported}}">撤销</button>
+    <button wx:if="{{writable || tracking}}" bindtap="clear" disabled="{{busy || !coordinates.length}}">清除</button>
+   </view>
+   <view class="fp-stats fp-line">
+    <view><text>{{tracking ? track.length : boundary.length}}</text>{{tracking?'采样点':'边界点'}}</view>
+    <view><text>{{muText}}</text>亩</view>
+    <view><text>{{areaText}}</text>平方米</view>
+   </view>
+   <view wx:if="{{problem}}" class="error">{{problem}}</view>
+   <view wx:if="{{error}}" class="error">{{error}}</view>
+   <view wx:if="{{notice}}" class="fp-notice">{{notice}}</view>
+   <view class="fp-line fp-sub">
+    <text>GCJ-02 · 面积仅供参考</text><text>{{dirty?'待保存':version?'版本 '+version:'尚未划界'}}</text>
+   </view>
+   <button class="fp-line fp-fold" bindtap="expand">
+    <text>{{tracking?'采样坐标':'顶点坐标'}} · 手动输入</text><text>{{expanded?'收起 －':'展开 ＋'}}</text>
+   </button>
+   <view wx:if="{{expanded}}" class="fp-panel">
+    <view class="fp-line">
+     <input class="input" data-key="lng" value="{{lng}}" placeholder="经度 lng" bindinput="edit" maxlength="22"/>
+     <input class="input" data-key="lat" value="{{lat}}" placeholder="纬度 lat" bindinput="edit" maxlength="22"/>
+    </view>
+    <button class="secondary" wx:if="{{writable || tracking}}" bindtap="appendManual" disabled="{{busy || reported}}">添加坐标点</button>
+    <view wx:for="{{coordinates}}" wx:key="id" class="fp-line fp-coordinate"><text>{{item.id}}</text><text>{{item.text}}</text><text wx:if="{{tracking}}">{{item.flow}}</text></view>
+   </view>
+   <block wx:if="{{!tracking}}">
+    <view class="fp-line fp-altitude">
+     <view><text>海拔（米）</text><input class="input" disabled="{{!writable}}" data-key="altitude" value="{{altitude}}" bindinput="edit" placeholder="未知留空" maxlength="15"/></view>
+     <view><text>海拔来源</text><input class="input" disabled="{{!writable}}" data-key="altitudeSource" value="{{altitudeSource}}" bindinput="edit" placeholder="如现场测量" maxlength="200"/></view>
+    </view>
+    <button class="fp-line fp-state" bindtap="toggle" disabled="{{busy || !writable}}"><text>启用电子围栏</text><text class="fp-status {{enabled?'fp-on':''}}">{{enabled?'已选启用':'已选停用'}}</text></button>
+    <button class="primary" wx:if="{{writable}}" bindtap="save" disabled="{{busy || !dirty || boundary.length<3 || problem}}">{{version?'保存围栏变更':'保存电子围栏'}}</button>
+    <button wx:if="{{version}}" class="secondary" bindtap="mode" disabled="{{busy || dirty || !enabled}}">模拟轨迹入栏</button>
+    <view class="fp-hint">保存后生效。停用保留边界和历史记录。模拟轨迹不采集手机定位。</view>
+   </block>
+   <block wx:else>
+    <view class="fp-line fp-altitude">
+     <view><text>设备编号</text><input class="input" value="{{device}}" data-key="device" bindinput="edit" maxlength="128" disabled="{{reported}}"/></view>
+     <view><text>下个点出液（mL）</text><input class="input" value="{{ml}}" type="number" data-key="ml" bindinput="edit" maxlength="15" placeholder="未知留空" disabled="{{reported}}"/></view>
+    </view>
+    <view class="fp-hint">只统计边界上和围栏内的点。任一点增量未知时，总量保留未知。</view>
+    <button class="primary" bindtap="test" disabled="{{busy || !track.length || reported}}">计算入栏结果</button>
+    <view wx:if="{{result}}" class="fp-panel">
+     <view class="heading">{{result.insideCount}} 点入栏 · {{result.segments}} 段轨迹</view>
+     <view>累计出液 {{result.flow}}</view>
+     <view class="small muted">{{result.interval}}</view>
+     <button wx:if="{{result.visitId}}" class="primary gap" bindtap="openVisit">查看作业线索</button>
+     <button wx:elif="{{writable && !reported && result.insideCount > 1}}" class="primary gap" bindtap="submitTrack" disabled="{{busy}}">提交模拟线索</button>
+     <view wx:elif="{{writable && !reported}}" class="fp-hint">至少需要两个不同时刻的入栏点才能生成线索。</view>
+    </view>
+    <button class="secondary" bindtap="mode" disabled="{{busy}}">结束模拟，返回围栏</button>
+   </block>
+  </block>
+  <view wx:elif="{{error}}" class="error">{{error}}</view>
+  <view class="fp-line fp-sub">
+   <text>{{busy?'正在处理…':'只操作当前地块'}}</text>
+   <button class="fp-reset" bindtap="reload" disabled="{{busy}}">重新读取</button>
+  </view>
+ </block>
+</view>

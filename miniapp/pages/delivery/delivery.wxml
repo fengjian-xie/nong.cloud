@@ -1,0 +1,117 @@
+<view class="page delivery">
+ <view wx:if="{{denied}}" class="empty"><text>{{error}}</text><button class="primary gap" bindtap="workspace">切换身份</button></view>
+ <block wx:else>
+  <view class="dl-top dl-head"><text>{{org}}</text><text class="dl-label">{{local?'本机演示':access.admin?'监管查看':access.sell?'供货方':'采购方'}}</text></view>
+  <view wx:if="{{view !== 'orders'}}" class="dl-top dl-nav">
+   <button bindtap="back" class="dl-link" disabled="{{busy}}">‹ {{view==='batch'||view==='reserve'?'采收批次':focus && view !== 'detail'?'交付详情':showReceivables?'待收款交付单':'产地交付'}}</button><text>{{title}}</text>
+  </view>
+  <view class="dl-success" wx:if="{{notice}}">{{notice}}</view>
+  <block wx:if="{{view==='orders' || view==='batches'}}">
+   <view class="dl-hero">
+    <view class="dl-top"><text class="dl-title">{{showReceivables?'待收款交付单':view==='orders'?'产地交付单':'采收批次'}}</text><button class="dl-link" bindtap="refreshPage" disabled="{{busy}}">刷新</button></view>
+    <view class="dl-desc" wx:if="{{showReceivables}}">仅显示已签收且未收清的订单。工作台按批次计数，同一批次可有多笔订单。</view>
+    <view class="dl-top dl-stats" wx:elif="{{view==='orders'}}">
+     <button wx:for="{{stats}}" wx:key="id" data-id="{{item.id}}" bindtap="filter" class="dl-stat {{filter===item.id?'chosen':''}}"><view>{{item.count}}</view>{{item.label}}</button>
+    </view>
+    <view wx:else class="dl-desc">{{access.sell?'按已核验地块登记产品、等级和可供重量。':access.buy?'选择可供批次，填写采购重量。':'查看本中心批次、可供量和报价。'}}</view>
+   </view>
+   <button wx:if="{{showReceivables}}" class="dl-link gap" bindtap="allOrders" disabled="{{busy}}">查看全部交付单 ›</button>
+   <view wx:else class="dl-top dl-tools">
+    <button wx:if="{{access.sell}}" class="dl-action" bindtap="batch" disabled="{{busy}}">＋ 登记采收批次</button>
+    <button wx:if="{{view==='orders'}}" class="dl-action" bindtap="batches" disabled="{{busy}}">{{access.buy?'选批次下单':'查看采收批次'}} ›</button>
+    <button wx:if="{{view==='batches' && access.buy && !local}}" class="dl-action" bindtap="membership">查看会员资格 ›</button>
+   </view>
+   <input class="input" value="{{keyword}}" bindinput="search" placeholder="搜索地块、产品、批次、单位或运单" maxlength="128"/>
+   <view wx:if="{{view==='orders' && !showReceivables}}" class="dl-filters">
+    <button wx:for="{{filters}}" wx:key="id" data-id="{{item.id}}" bindtap="filter" class="dl-filter {{filter===item.id?'chosen':''}}">{{item.label}}</button>
+   </view>
+   <view class="note" wx:if="{{showReceivables}}">下方金额为订单总额。逐笔到账和剩余应收金额请在网页交付对账中核对。</view>
+   <button class="dl-card" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="select">
+    <view class="dl-top">
+     <text class="dl-name">{{item.product}} · {{item.grade}}</text>
+     <text class="dl-chip {{item.status==='disputed'?'dl-alert':''}}">{{showReceivables?'未收清':view==='orders'?item.statusName:'可供 '+item.availableKg+' kg'}}</text>
+    </view>
+    <view class="dl-meta">{{item.plotName || item.plotId}} · 批次 {{item.shortBatch}}</view>
+    <view class="dl-meta" wx:if="{{item.sellerName}}">{{item.sellerName}}{{item.buyerName?' → '+item.buyerName:''}}</view>
+    <view class="dl-top dl-bottom">
+     <text>{{item.quantityKg}} kg · ¥{{item.price}} / kg</text>
+     <text class="dl-total" wx:if="{{view==='orders'}}">¥{{item.amountText}} ›</text>
+     <text class="dl-total" wx:elif="{{access.buy && item.availableKg>0}}">选购 ›</text>
+     <text wx:else class="dl-meta">锁定 {{item.reservedKg}} kg</text>
+    </view>
+   </button>
+   <button class="secondary" wx:if="{{count>rows.length}}" bindtap="more">继续查看（{{count-rows.length}} 条）</button>
+   <view class="empty muted" wx:if="{{!busy && !error && !count}}">当前范围内暂无{{view==='orders'?'交付单':'采收批次'}}。</view>
+  </block>
+  <block wx:elif="{{view==='detail'}}">
+   <view class="dl-hero">
+    <view class="dl-top"><text class="dl-title">{{focus.product}} · {{focus.grade}}</text><text class="dl-chip">{{focus.statusName}}</text></view>
+    <view class="dl-desc">{{focus.quantityKg}} kg　¥{{focus.amountText}}</view>
+    <view class="dl-steps" wx:if="{{focus.status!=='cancelled'}}">
+     <view wx:for="{{steps}}" wx:key="*this" class="{{focus.rank>index?'done':''}}">{{item}}</view>
+    </view>
+   </view>
+   <view class="dl-block">
+    <text class="dl-name">产地与批次</text>
+    <view class="dl-meta">{{focus.sellerName}} → {{focus.buyerName}}</view>
+    <view class="dl-pair"><text>采收地块</text><text>{{focus.plotName}}</text></view>
+    <view class="dl-pair"><text>批次编号</text><text>{{focus.batchId}}</text></view>
+    <view class="dl-pair"><text>单价</text><text>¥{{focus.price}} / kg</text></view>
+   </view>
+   <view class="dl-block">
+    <text class="dl-name">包装与发运</text>
+    <view class="dl-pair"><text>包装规格</text><text>{{focus.packingSpec || '待备货'}}{{focus.packageCount?' · '+focus.packageCount+' 件':''}}</text></view>
+    <view class="dl-pair"><text>承运方</text><text>{{focus.carrier || '待发运'}}</text></view>
+    <view class="dl-pair"><text>运单 / 交接单</text><text>{{focus.trackingNo || '尚未登记'}}</text></view>
+   </view>
+   <view class="dl-block">
+    <view class="dl-top"><text class="dl-name">到货核对</text><text class="dl-label">{{difference}}</text></view>
+    <view class="dl-pair"><text>约定重量</text><text>{{focus.quantityKg}} kg</text></view>
+    <view class="dl-pair"><text>实收重量</text><text>{{focus.hasReceived?focus.receivedKg+' kg':'待确认'}}</text></view>
+   </view>
+   <button wx:for="{{focus.buttons}}" wx:key="id" class="{{index===0?'primary gap':'secondary'}}" bindtap="begin" data-action="{{item.id}}">{{item.label}}</button>
+   <view class="dl-block">
+    <text class="dl-name">交付记录</text>
+    <view class="dl-history"><view>创建交付单</view><view class="dl-meta">{{focus.at}}</view></view>
+    <view class="dl-history" wx:for="{{focus.logs}}" wx:key="id"><view>{{item.action}} · {{item.note}}</view><view class="dl-meta">{{item.at}}</view></view>
+    <view class="dl-meta">交付单号 {{focus.id}}</view>
+   </view>
+  </block>
+  <block wx:else>
+   <view class="dl-title">{{title}}</view>
+   <view class="dl-hint" wx:if="{{focus}}">{{focus.product}} · {{focus.grade}} · {{view==='reserve'?'可供 '+focus.availableKg:'约定 '+focus.quantityKg}} kg</view>
+   <block wx:if="{{view==='batch'}}">
+    <text class="dl-field">采收地块与作物</text>
+    <picker range="{{plotNames}}" value="{{index}}" bindchange="plot"><view class="input">{{plotNames[index]}} ﹀</view></picker>
+    <view wx:if="{{!plots.length}}" class="dl-hint">暂无已核验地块，请先维护地块档案。</view>
+    <text class="dl-field">分级</text><input class="input" bindinput="edit" data-key="grade" value="{{form.grade}}" placeholder="按实际分级填写" maxlength="40"/>
+    <text class="dl-field">采收净重（kg）</text><input class="input" type="digit" bindinput="edit" data-key="quantityKg" value="{{form.quantityKg}}" placeholder="按过磅结果填写"/>
+    <text class="dl-field">报价（元 / kg）</text><input class="input" type="digit" bindinput="edit" data-key="price" value="{{form.price}}" placeholder="精确到分"/>
+   </block>
+   <block wx:elif="{{view==='reserve'}}">
+    <view class="dl-meta">采收批次 {{focus.id}}</view><view class="dl-meta">¥{{focus.price}} / kg</view>
+    <text class="dl-field">采购数量（kg）</text><input class="input" type="digit" data-key="quantityKg" bindinput="edit" value="{{form.quantityKg}}" placeholder="提交后锁定相应库存"/>
+   </block>
+   <block wx:else>
+    <block wx:if="{{view==='seller-confirm'}}">
+     <text class="dl-field">包装规格</text><input class="input" data-key="packingSpec" maxlength="120" placeholder="例如 5 kg / 箱" bindinput="edit" value="{{form.packingSpec}}"/>
+     <text class="dl-field">包装件数</text><input class="input" data-key="packageCount" type="number" placeholder="实际备货件数" bindinput="edit" value="{{form.packageCount}}"/>
+    </block>
+    <block wx:elif="{{view==='dispatch'}}">
+     <text class="dl-field">承运方或自提</text><input class="input" data-key="carrier" maxlength="120" bindinput="edit" value="{{form.carrier}}"/>
+     <text class="dl-field">运单号或交接单号</text><input class="input" data-key="trackingNo" maxlength="120" bindinput="edit" value="{{form.trackingNo}}"/>
+    </block>
+    <block wx:elif="{{view==='accept'||view==='dispute'}}">
+     <text class="dl-field">实收净重（kg）</text><input class="input" type="digit" data-key="receivedKg" placeholder="{{view==='dispute'?'暂未核实可留空':'请按实际称重填写'}}" bindinput="edit" value="{{form.receivedKg}}"/>
+     <view class="dl-hint">到货差异 · {{difference}}</view>
+     <button class="dl-link" wx:if="{{view==='accept'}}" bindtap="begin" data-action="dispute">重量或品质不符？改为反馈异常 ›</button>
+    </block>
+    <text class="dl-field">交接说明</text><textarea class="textarea" data-key="note" value="{{form.note}}" maxlength="2000" bindinput="edit" placeholder="写明核对情况、差异或处理要求"/>
+   </block>
+   <button class="primary gap" bindtap="submit" disabled="{{busy}}">{{title}}</button>
+  </block>
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+  <view class="dl-hint" wx:if="{{busy}}">正在处理…</view>
+  <view class="dl-hint">等级由供货方申报。交付签收仅记录履约情况，收付款另行核对。</view>
+ </block>
+</view>

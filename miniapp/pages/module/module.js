@@ -17,6 +17,7 @@ Page({
  },
  authorized() { const now = session.current(); return now && this.data.context && now.account.id === this.data.context.account.id && now.identity.id === this.data.context.identity.id && now.loginId === this.data.context.loginId && !!catalog.moduleById(now.identity.role,this.moduleId) },
  variant(e) { if(!this.authorized())return this.setData({error:'身份已改变，请重新进入工作台。'}); const id=e.currentTarget.dataset.id; if(this.data.variants.some(v=>v.id===id))wx.navigateTo({url:business.route(id)}) },
+ openFence() {if(this.moduleId==='plots' && this.authorized())wx.navigateTo({url:'/pages/fence/fence'})},
  form() { if (!this.data.context) { wx.navigateTo({ url: '/pages/login/login?tab=workspace' }); return } this.setData({ view: 'form', error: '', notice: '' }) },
  roleChange(e) { const index=Number(e.detail.value); if(Number.isInteger(index)&&applicationRoles[index])this.setData({applicationRoleIndex:index,error:''}) },
  regionChange(e) { const region=e.detail.value; if(!Array.isArray(region)||region.length!==3||region.some(x=>!x))return; this.setData({region,regionChosen:true,towns:address.townships(region),townIndex:-1,error:''}) },
@@ -46,7 +47,7 @@ Page({
  calculate() {
   if (!this.authorized()) return
   const values = ['laborDays','dailyPrice','materials','other','yieldKg','markup'].map(k => this.data[k].trim())
-  if (values.some(v => !/^\d+(\.\d{1,2})?$/.test(v))) return this.setData({ error:'请填写非负数字，最多两位小数；不要用按键次数推算出工。' })
+  if (values.some(v => !/^\d+(\.\d{1,2})?$/.test(v))) return this.setData({ error:'请填写非负数字，最多两位小数。' })
   const [days,price,materials,other,yieldKg,markup] = values.map(Number)
   if (!yieldKg || markup > 100 || values.some(v=>Number(v)>100000000)) return this.setData({ error:'请检查产量、出工人天及参考加价比例（0–100%）。' })
   const cash = materials + other, complete = cash + days * price

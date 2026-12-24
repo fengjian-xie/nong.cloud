@@ -68,7 +68,7 @@ export function PortalProvider({ children, accountId }: { children: ReactNode; a
       } else throw new Error('该角色不能执行运营端操作')
       transition(farm.state, { ...command, at: now(), eventId: 'VALIDATE' } as Action)
       const result = farm.commit(command)
-      if (result) setNotice('已更新共享演示数据。配置需设备同步回执才生效；未连接真实设备。')
+      if (result) setNotice('已更新本机演示数据。')
       else setNotice('操作未保存，请检查业务条件。')
       return result
     } catch (error) { return fail(error) }

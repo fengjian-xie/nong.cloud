@@ -10,19 +10,28 @@
     "pages/module/module",
     "pages/help/help",
     "pages/value/value",
+    "pages/visits/visits",
+    "pages/services/services",
+    "pages/delivery/delivery",
+    "pages/origin-buy/origin-buy",
+    "pages/cost-survey/cost-survey",
+    "pages/county/county",
+    "pages/input-sales/input-sales",
+    "pages/store-tap/store-tap",
+    "pages/fence/fence",
     "pages/connected/connected"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#FCF6E9",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "乡桥",
-    "backgroundColor": "#F4F2EA",
+    "backgroundColor": "#FCF6E9",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#747B75",
-    "selectedColor": "#0F3D2E",
-    "backgroundColor": "#ffffff",
+    "color": "#59634F",
+    "selectedColor": "#233821",
+    "backgroundColor": "#FCF6E9",
     "borderStyle": "white",
     "list": [
       {

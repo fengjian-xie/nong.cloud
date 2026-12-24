@@ -1,0 +1,38 @@
+.cy{padding-bottom:calc(80rpx + env(safe-area-inset-bottom));word-break:break-all}
+.cy .title{font-family:"Source Han Serif SC","Songti SC",serif;font-size:51rpx;margin:28rpx 0 14rpx}
+.cy-line,.cy-tabs,.cy-auth{display:flex;align-items:center;gap:16rpx;justify-content:space-between}
+.cy-mark{height:63rpx;width:63rpx;flex:none}
+.cy-grow,.cy-line picker,.cy-line .secondary{flex:1;min-width:0}
+.cy-sub,.cy-tip{font-size:27rpx;line-height:1.6;color:#56644e}
+.cy-tip{padding:18rpx 21rpx;background:#eceede;border-radius:14rpx;margin:18rpx 0}
+.cy-link,.cy-back{min-height:86rpx;font-size:29rpx;font-weight:600;color:#365533;flex:none}
+.cy-back{margin:22rpx auto;width:100%}
+.cy-small{font-size:29rpx;background:#264322;color:#fffef8;padding:18rpx;border-radius:15rpx;flex:none}
+.cy-card,.cy-year{display:block;background:#fffef9;border:1rpx solid #dddccb;border-radius:22rpx;padding:27rpx;text-align:left;width:100%;margin-top:22rpx;line-height:1.6}
+.cy-strong{font-size:34rpx;font-weight:650;line-height:1.44}
+.cy-tag{font-size:25rpx;font-weight:550;background:#e6efde;color:#34542e;padding:5rpx 14rpx;border-radius:9rpx;flex:none}
+.cy-foot{margin-top:18rpx;padding-top:16rpx;border-top:1rpx solid #dedfce;font-size:27rpx}
+.cy-badge{color:#a53c1c;font-weight:600}
+.cy-info{background:#fae8c9;color:#843e17;font-size:29rpx;margin-top:20rpx;border-radius:16rpx;padding:17rpx 22rpx}
+.cy-info.good{background:#e5efd9;color:#264b26}
+.cy-empty{text-align:center;margin:68rpx 0;color:#56644e}
+.cy .input,.cy .textarea{font-size:30rpx;border:2rpx solid #cbd2bd;padding:18rpx}
+.cy .input{min-height:92rpx;height:auto}
+.cy .primary,.cy .secondary{font-size:32rpx;width:100%;min-height:96rpx;padding:20rpx}
+.cy-line .secondary{margin-top:0}
+.cy .kv text:first-child{color:#5a654e;flex:none}
+.cy .kv text:last-child{font-weight:600}
+.cy-auth{align-items:flex-start;margin:6rpx 0 14rpx;font-size:29rpx}
+.cy-auth checkbox{flex:none}
+.cy-year{display:flex;background:#2c4428;color:#fffcf6}
+.cy-year text:first-child{font-weight:650;font-size:37rpx;flex:1}
+.cy-year .cy-sub{color:#fef5df}
+.cy-year .chevron{border-color:#fffcf6}
+.cy-tabs{margin-top:25rpx;border-bottom:1rpx solid #cdcfbd;gap:8rpx}
+.cy-tabs button{font-size:27rpx;min-height:86rpx;flex:1;color:#51624b;border-bottom:6rpx solid transparent}
+.cy-tabs button.active{font-weight:700;border-color:#375733;color:#233821}
+.cy-rank{margin-top:32rpx}
+.cy-no{width:40rpx;flex:none;font-variant-numeric:tabular-nums;color:#a04118}
+.cy-num{font-weight:650;font-size:31rpx;font-variant-numeric:tabular-nums}
+.cy-scale{margin:12rpx 0 0 56rpx;height:9rpx;border-radius:12rpx;background:#ecefe3;overflow:hidden}
+.cy-scale view{height:100%;background:#476d35}

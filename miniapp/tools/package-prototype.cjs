@@ -11,10 +11,10 @@ const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'xiangqiao-miniapp-package-'
 const packageRoot = path.join(stage, 'xiangqiao-miniapp')
 fs.mkdirSync(packageRoot)
 const pages = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8')).pages
-const files = ['app.js', 'app.json', 'app.wxss', 'sitemap.json', 'project.config.json', 'README.md', 'PAGES.md',
+const files = ['app.js', 'app.json', 'app.wxss', 'sitemap.json', 'project.config.json', 'README.md', 'PAGES.md', 'PRODUCTION.md',
   ...pages.flatMap(page => ['.js', '.json', '.wxml', '.wxss'].map(ext => page + ext)),
   'utils/business-groups.json',
-  ...['address', 'catalog', 'connection', 'farm-data', 'message-ui', 'module-ui', 'session', 'support', 'value-data', 'business-groups', 'business-groups-data'].map(name => `utils/${name}.js`)]
+  ...['address', 'catalog', 'connection', 'farm-data', 'message-ui', 'module-ui', 'session', 'support', 'value-data', 'business-groups', 'business-groups-data', 'services', 'services-local', 'delivery', 'delivery-demo', 'input-sales', 'origin-buy', 'cost-survey', 'county', 'plot-fence', 'field-visits'].map(name => `utils/${name}.js`)]
 for (const relative of files) {
   fs.mkdirSync(path.dirname(path.join(packageRoot, relative)), { recursive: true })
   fs.copyFileSync(path.join(root, relative), path.join(packageRoot, relative))

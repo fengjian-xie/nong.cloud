@@ -3,17 +3,18 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, it, vi } from 'vitest'
 import ConnectedWorkspace from './ConnectedWorkspace'
 import {MemoryRouter} from 'react-router-dom'
-const renderWorkspace=()=>render(<MemoryRouter><ConnectedWorkspace/></MemoryRouter>)
+const renderWorkspace=()=>render(<MemoryRouter initialEntries={['/plots']}><ConnectedWorkspace/></MemoryRouter>)
 const me={user:{id:'u',name:'本地测试'},identities:[{id:'i1',role:'farmer',label:'种植户',org:'测试主体',centerName:'测试中心',centerId:'c',subjectId:'s'}],activeIdentityId:'i1',permissions:['cards.read','records.read','plots.read','services.claim']}
 afterEach(()=>{cleanup();vi.unstubAllGlobals()})
 function api(){const fetch=vi.fn().mockImplementation(async(url:string)=>{
  const path=new URL(url,'http://localhost').pathname,params=new URL(url,'http://localhost').searchParams,page=Number(params.get('page')||1)
- const items=path.endsWith('/cards')?[{id:'card',status:'active',configuration:{A:'真实修剪',B:'真实灌溉',C:'真实巡田'},desiredConfigVersion:4,acknowledgedConfigVersion:0}]:path.endsWith('/farm-activities')?[{id:'f',operation:'巡田',note:'真实数据库说明',source:'manual',occurredAt:'2026-10-07T01:00:00Z'}]:path.endsWith('/work-orders')?[{id:'order',operation:'巡田工单',status:'claimed',availableActions:[],completionNote:null,acceptanceNote:'独立验收说明'}]:[]
+ const items=path.endsWith('/cards')?[{id:'card',status:'active',availableActions:['configure'],configuration:{A:'真实修剪',B:'真实灌溉',C:'真实巡田'},desiredConfigVersion:4,acknowledgedConfigVersion:0}]:path.endsWith('/farm-activities')?[{id:'f',operation:'巡田',note:'真实数据库说明',source:'manual',occurredAt:'2026-10-07T01:00:00Z'}]:path.endsWith('/work-orders')?[{id:'order',operation:'巡田工单',status:'claimed',availableActions:[],completionNote:null,acceptanceNote:'独立验收说明'}]:[]
  return {ok:true,status:200,json:async()=>({code:0,data:path.endsWith('/users/me')?me:{items,total:21,page,size:20,hasNext:page===1},traceId:'local'})}
  });vi.stubGlobal('fetch',fetch);return fetch}
-it('persisted card mapping renders and lists use actual pagination and expected identity',async()=>{
+it('农事卡保留数据库分页和身份隔离，旧卡配置不再展示',async()=>{
  const fetch=api();renderWorkspace();await screen.findByRole('heading',{name:'地块档案',level:1})
- fireEvent.click(screen.getByRole('button',{name:'农事卡'}));expect(await screen.findByText(/A 键：真实修剪/)).toBeTruthy()
+ fireEvent.click(screen.getByRole('button',{name:'农事记录卡'}));expect(await screen.findByRole('button',{name:'记录与历史'})).toBeTruthy()
+ expect(screen.queryByText(/A 键|真实修剪|设置 A\/B\/C/)).toBeNull()
  fireEvent.click(screen.getByRole('button',{name:'下一页'}));await screen.findByText(/共 21 条 · 第 2 页/)
  expect(fetch.mock.calls.some(([url,options])=>String(url).includes('/cards?page=2')&&options.headers['X-XQ-Identity']==='i1')).toBe(true)
 })
@@ -22,12 +23,12 @@ it('manual record metadata includes note, source and UTC time',async()=>{
  expect(await screen.findByText(/真实数据库说明/)).toBeTruthy();expect(screen.getByText(/人工记录/)).toBeTruthy();expect(screen.getByText(/2026-10-07T01:00:00Z/)).toBeTruthy()
 })
 it('a service role cannot see a state-only start button without server action permission',async()=>{
- api();renderWorkspace();await screen.findByRole('heading',{name:'地块档案',level:1});fireEvent.click(screen.getByRole('button',{name:'服务工单'}))
+ api();renderWorkspace();await screen.findByRole('heading',{name:'地块档案',level:1});fireEvent.click(screen.getByRole('button',{name:'农服嘀嘀'}));fireEvent.click(await screen.findByRole('button',{name:'服务工单'}))
  await screen.findByText(/独立验收说明/);await waitFor(()=>expect(screen.queryByRole('button',{name:'开工'})).toBeNull())
 })
 it('changing modules clears the old list before new rows are available',async()=>{
  const fetch=api();renderWorkspace();await screen.findByRole('heading',{name:'地块档案',level:1});fireEvent.click(screen.getByRole('button',{name:'农事记录'}));await screen.findByText(/真实数据库说明/)
- fetch.mockImplementation(()=>new Promise(()=>{}));fireEvent.click(screen.getByRole('button',{name:'农事卡'}))
+ fetch.mockImplementation(()=>new Promise(()=>{}));fireEvent.click(screen.getByRole('button',{name:'农事记录卡'}))
  expect(screen.queryByText(/真实数据库说明/)).toBeNull();expect(screen.queryByText(/Vundefined/)).toBeNull();expect(screen.getByText(/正在读取当前身份/)).toBeTruthy()
 })
 it('an unimplemented deep link cannot read or render a different business module',async()=>{const fetch=api();render(<MemoryRouter initialEntries={['/manage/production/soil']}><ConnectedWorkspace/></MemoryRouter>);await screen.findByText('此页面尚未接入数据库');expect(fetch.mock.calls.some(([url])=>String(url).includes('/plots'))).toBe(false)})

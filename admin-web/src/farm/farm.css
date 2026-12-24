@@ -60,17 +60,12 @@
 .farm-link:hover { color: var(--green-900); text-decoration: underline; }
 .farm-link:disabled, .farm-page button:disabled, .farm-modal button:disabled { opacity: .4; cursor: not-allowed; text-decoration: none; }
 .farm-page a.primary-inline, .farm-page a.secondary-button { text-decoration: none; }
-.farm-battery { height: 6px; width: 74px; border-radius: 10px; background: #e7ece8; overflow: hidden; }
-.farm-battery i { display: block; height: 100%; }
 .farm-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .farm-two-col > *, .farm-map-layout > *, .farm-form-grid > * { min-width: 0; }
 .farm-body { padding: 20px; font-size: 13px; line-height: 1.8; }
 .farm-body > svg { color: var(--green-700); }
 .farm-body > p:first-child { margin-top: 0; }
 .farm-body p { color: #617067; }
-.farm-key-preview { display: flex; gap: 10px; }
-.farm-key-preview b { padding: 10px 14px; color: #227149; background: #e8f3eb; border-radius: 7px; font-size: 13px; }
-.farm-key-preview b.stop { background: #faeae7; color: #b25346; }
 .farm-empty { padding: 36px 20px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 .farm-audit { padding: 12px 20px; }
 .farm-audit > div { display: flex; gap: 22px; padding: 10px 0; border-bottom: 1px solid #edf1ee; font-size: 12px; line-height: 1.6; }
@@ -96,8 +91,6 @@
 .farm-detail-list > div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid #e9eeeb; font-size: 12px; line-height: 1.5; }
 .farm-detail-list span { color: #859088; flex-shrink: 0; }
 .farm-detail-list strong { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
-.farm-history { margin: 0; padding: 12px; border: 1px solid #e0e8e2; border-radius: 6px; }
-.farm-history small { display: block; color: #8b988f; font-size: 11px; margin-top: 5px; }
 .farm-production-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; padding: 20px; }
 .farm-plot-card { padding: 20px; border: 1px solid #dee7e0; border-radius: 9px; background: #fff; }
 .farm-plot-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -165,5 +158,67 @@
 @media (max-width: 1200px) { .farm-overview { flex-wrap: wrap; }.farm-overview-counts { width: 100%; grid-template-columns: repeat(3, 1fr); }.farm-map-layout { grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); }.farm-stats strong { font-size: 23px; } }
 @media (max-width: 1024px) { .farm-shell .mobile-menu, .farm-shell .sidebar-close { display: inline-grid; }.sidebar-compact .app-main { margin-left: 0; }.farm-two-col { grid-template-columns: 1fr; }.farm-cost-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 780px) { .farm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }.farm-map-layout, .farm-cost-layout { grid-template-columns: 1fr; }.farm-map-detail { border-left: 0; border-top: 1px solid var(--line); }.farm-cloud-grid { grid-template-columns: 1fr; }.farm-production-grid { grid-template-columns: 1fr; }.farm-demand { flex-wrap: wrap; }.farm-demand > .farm-tag { margin-left: 0; } }
-@media (max-width: 620px) { .farm-page { gap: 15px; }.farm-stats { gap: 10px; }.farm-stats article { padding: 14px; }.farm-stats strong { font-size: 21px; }.farm-toolbar { gap: 12px; padding: 13px; }.farm-search { max-width: none; flex-basis: 100%; }.farm-area-map { min-height: 380px; }.farm-map-title { flex-wrap: wrap; max-width: 240px; }.farm-map-title > span { margin-left: 0; }.farm-map-pin { max-width: 115px; padding: 8px 8px 8px 30px; }.farm-body, .farm-map-detail, .farm-production-grid { padding: 16px; }.farm-plot-card { padding: 16px; }.farm-modal-body { padding: 18px; }.farm-modal-head { padding: 13px 16px; }.farm-form input:not([type=checkbox]), .farm-form textarea, .farm-form select { font-size: 16px; }.farm-overview { padding: 20px; gap: 22px; }.farm-overview h2 { font-size: 20px; }.farm-overview-counts { gap: 8px; }.farm-overview-counts a { padding-left: 10px; }.farm-overview-counts strong { font-size: 25px; }.farm-overview-counts span { font-size: 10px; }.farm-audit > div { flex-direction: column; gap: 4px; }.farm-free-banner { flex-wrap: wrap; padding: 20px; }.farm-free-banner h2 { font-size: 19px; }.farm-cert-notice { padding: 16px; }.farm-key-preview { gap: 6px; }.farm-key-preview b { padding: 9px 11px; } }
+@media (max-width: 620px) { .farm-page { gap: 15px; }.farm-stats { gap: 10px; }.farm-stats article { padding: 14px; }.farm-stats strong { font-size: 21px; }.farm-toolbar { gap: 12px; padding: 13px; }.farm-search { max-width: none; flex-basis: 100%; }.farm-area-map { min-height: 380px; }.farm-map-title { flex-wrap: wrap; max-width: 240px; }.farm-map-title > span { margin-left: 0; }.farm-map-pin { max-width: 115px; padding: 8px 8px 8px 30px; }.farm-body, .farm-map-detail, .farm-production-grid { padding: 16px; }.farm-plot-card { padding: 16px; }.farm-modal-body { padding: 18px; }.farm-modal-head { padding: 13px 16px; }.farm-form input:not([type=checkbox]), .farm-form textarea, .farm-form select { font-size: 16px; }.farm-overview { padding: 20px; gap: 22px; }.farm-overview h2 { font-size: 20px; }.farm-overview-counts { gap: 8px; }.farm-overview-counts a { padding-left: 10px; }.farm-overview-counts strong { font-size: 25px; }.farm-overview-counts span { font-size: 10px; }.farm-audit > div { flex-direction: column; gap: 4px; }.farm-free-banner { flex-wrap: wrap; padding: 20px; }.farm-free-banner h2 { font-size: 19px; }.farm-cert-notice { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .farm-shell * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+/* 农事卡台账与业务交接 */
+.card-ledger { display:grid; min-width:0; grid-template-columns:minmax(0,1fr) clamp(270px,22vw,340px); gap:24px; align-items:start; }
+.card-ledger .farm-panel { min-width:0; }
+.card-ledger .panel-head { flex-wrap:wrap; gap:14px; }
+.card-ledger .farm-search { max-width:310px; }
+.card-ledger .farm-table { min-width:605px; }
+.card-ledger .farm-table :is(td,th) { padding:10px 12px; color:var(--vi-forest); font-size:13px; }
+.card-ledger .farm-table th { font-size:12px; }
+.card-ledger .farm-table :is(td,th):last-child { text-align:right; }
+.card-ledger .farm-table strong { font-variant-numeric:tabular-nums; letter-spacing:.045em; }
+.ledger-filters { display:flex; flex-wrap:wrap; gap:6px 24px; padding:0 18px; }
+.ledger-filters button { display:flex; align-items:center; color:var(--vi-muted); gap:8px; padding:0; min-height:50px; font-size:13px; border:0; border-bottom:2px solid transparent; background:none; }
+.ledger-filters strong { font-size:15px; }
+.ledger-filters button[aria-pressed=true] { border-color:var(--vi-gold); font-weight:600; color:var(--vi-forest); }
+.ledger-filters button:hover { color:var(--vi-forest); }
+.ledger-action,.ledger-loss { font-weight:600; font-size:13px; min-height:36px; padding:6px 14px; border-radius:32px; background:transparent; border:1px solid var(--vi-field); color:var(--vi-forest); }
+.ledger-action:hover { background:var(--vi-forest); color:var(--vi-paper); }
+.ledger-loss { border-color:#b44527; color:#a83e20; min-height:42px; }
+.ledger-guide { color:var(--vi-forest); min-width:0; }
+.ledger-guide .farm-card-flip { max-width:332px; }
+.ledger-guide h2 { margin:8px 0 16px; font:900 21px/1.5 var(--vi-serif); }
+.ledger-guide dl,.ledger-details dl { margin:0; }
+.ledger-guide dl > div,.ledger-details dl > div,.ledger-status { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--vi-line); font-size:13px; line-height:1.6; }
+.ledger-guide dt,.ledger-details dt { font-weight:600; flex-shrink:0; }
+.ledger-guide dd,.ledger-details dd { margin:0; text-align:right; color:var(--vi-muted); overflow-wrap:anywhere; }
+.ledger-guide p,.ledger-status { font-size:13px; line-height:1.75; color:var(--vi-muted); }
+.ledger-details .farm-modal-actions { gap:14px; }
+.ledger-status { padding-top:0; }
+@media (max-width:1250px) {
+  .card-ledger { grid-template-columns:minmax(0,1fr); }
+  .ledger-guide { display:grid; grid-template-columns:minmax(240px,1fr) minmax(260px,1fr); column-gap:32px; align-items:start; }
+  .ledger-guide .farm-card-flip { grid-row:1/5; align-self:center; }
+  .ledger-guide h2,.ledger-guide p { margin:6px 0; }
+}
+@media (max-width:690px) {
+  .ledger-guide { display:block; }
+  .ledger-filters { display:grid; grid-template-columns:repeat(2,1fr); gap:0 16px; }
+  .ledger-filters button { min-height:44px; justify-content:space-between; }
+  .card-ledger .farm-search { max-width:none; }
+  .card-ledger .panel-head { align-items:stretch; flex-direction:column; }
+  .card-ledger .farm-table { min-width:0; }
+  .card-ledger .farm-table thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .card-ledger .farm-table tbody { display:block; }
+  .card-ledger .farm-table tr {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"number status" "person action" "delegate action" "records records";
+    align-items:center; gap:3px 8px; padding:12px 14px; border-top:1px solid var(--vi-line);
+  }
+  .card-ledger .farm-table td { padding:0; border:0; white-space:normal; overflow-wrap:anywhere; }
+  .card-ledger .farm-table td:nth-child(1) { grid-area:number; }
+  .card-ledger .farm-table td:nth-child(2) { grid-area:person; font-weight:600; }
+  .card-ledger .farm-table td:nth-child(3) { grid-area:delegate; color:var(--vi-muted); font-size:12px; }
+  .card-ledger .farm-table td:nth-child(3)::before { content:'代办 · '; }
+  .card-ledger .farm-table td:nth-child(4) { grid-area:status; justify-self:end; }
+  .card-ledger .farm-table td:nth-child(5) { grid-area:records; font-size:12px; }
+  .card-ledger .farm-table td:nth-child(5)::before { content:'农事记录　'; }
+  .card-ledger .farm-table td:nth-child(6) { grid-area:action; }
+  .card-ledger .farm-table td[colspan] { grid-area:1/1/5/3; text-align:center; }
+  .ledger-action { min-height:44px; }
+}

@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{
   }
   if(decoded==='/source-bundle'||decoded==='/source-bundle.json'){
    const config=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8')), files={}
-   const paths=['app.wxss','utils/catalog.js','utils/session.js','utils/connection.js','utils/module-ui.js','utils/address.js','utils/farm-data.js','utils/message-ui.js','utils/support.js','utils/value-data.js','utils/business-groups.js','utils/business-groups-data.js',...config.pages.flatMap(p=>[p+'.js',p+'.wxml',p+'.wxss',p+'.json']),...['js','wxml','wxss'].map(e=>'components/identity-switcher/index.'+e)]
+   const paths=['app.wxss','utils/services.js','utils/services-local.js','utils/delivery.js','utils/input-sales.js','utils/origin-buy.js','utils/cost-survey.js','utils/county.js','utils/delivery-demo.js','utils/plot-fence.js','utils/field-visits.js','utils/catalog.js','utils/session.js','utils/connection.js','utils/module-ui.js','utils/address.js','utils/farm-data.js','utils/message-ui.js','utils/support.js','utils/value-data.js','utils/business-groups.js','utils/business-groups-data.js',...config.pages.flatMap(p=>[p+'.js',p+'.wxml',p+'.wxss',p+'.json']),...['js','wxml','wxss'].map(e=>'components/identity-switcher/index.'+e)]
    paths.forEach(p=>{files[p]=fs.readFileSync(path.join(root,p),'utf8')})
    res.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});res.end(JSON.stringify({config,files}));return
   }

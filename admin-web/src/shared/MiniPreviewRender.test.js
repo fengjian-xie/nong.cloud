@@ -9,7 +9,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.rep
 
 it('小程序静态演示在/miniapp-preview/加载原生页面和影像，不请求站点根资源', async () => {
   const config = JSON.parse(read('app.json'))
-  const sources = ['app.wxss', ...['catalog', 'session', 'connection', 'module-ui', 'address', 'farm-data', 'message-ui', 'support', 'value-data', 'business-groups', 'business-groups-data'].map(name => 'utils/' + name + '.js'), ...config.pages.flatMap(page => ['.js', '.json', '.wxml', '.wxss'].map(ext => page + ext)), ...['js', 'wxml', 'wxss'].map(ext => 'components/identity-switcher/index.' + ext)]
+  const sources = ['app.wxss', ...['services', 'services-local', 'delivery', 'delivery-demo', 'plot-fence', 'field-visits', 'catalog', 'session', 'connection', 'module-ui', 'address', 'farm-data', 'message-ui', 'support', 'value-data', 'business-groups', 'business-groups-data'].map(name => 'utils/' + name + '.js'), ...config.pages.flatMap(page => ['.js', '.json', '.wxml', '.wxss'].map(ext => page + ext)), ...['js', 'wxml', 'wxss'].map(ext => 'components/identity-switcher/index.' + ext)]
   const files = Object.fromEntries(sources.map(name => [name, read(name)]))
   document.body.innerHTML = read('preview/index.html').split('<body>')[1].split('</body>')[0]
   const script = document.createElement('script')
@@ -20,7 +20,7 @@ it('小程序静态演示在/miniapp-preview/加载原生页面和影像，不�
   new Function(read('preview/choice-menu.js'))()
   await new Function('return ' + read('preview/runtime.js').replace(/^\/\/[^\n]*\n/gm, ''))()
   expect(String(fetch.mock.calls[0][0])).toBe('https://work.nong.cloud/miniapp-preview/source-bundle.json')
-  expect(document.getElementById('screen').textContent).toContain('把每一季耕耘')
+  expect(document.getElementById('screen').textContent).toContain('农事综合服务平台')
   expect(document.querySelector('.stage-error')).toBeNull()
   expect(document.querySelectorAll('#role-links button').length).toBeGreaterThan(11)
   window.wx.switchTab({ url: '/pages/farm/farm' })

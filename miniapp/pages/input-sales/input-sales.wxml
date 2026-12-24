@@ -1,0 +1,167 @@
+<view class="page counter {{seller && view==='sell'?'reserve':''}}">
+ <view class="masthead"><image src="/assets/vi-mark.png" mode="aspectFit"/><text>{{org || '乡桥农业'}}</text></view>
+ <block wx:if="{{denied}}">
+  <view class="note">{{error}}</view><button class="primary gap" bindtap="workspace">返回工作台</button>
+ </block>
+ <block wx:else>
+  <view wx:if="{{seller && (view==='sell'||view==='stock'||view==='history')}}" class="tabs">
+   <button wx:for="{{tabs}}" wx:key="id" class="{{view===item.id?'selected':''}}" disabled="{{busy}}" bindtap="tab" data-key="{{item.id}}">{{item.title}}</button>
+  </view>
+  <view wx:if="{{info}}" class="hint">{{info}}</view>
+  <view wx:if="{{error && view!=='inbound' && view!=='checkout'}}" class="error">{{error}}</view>
+  <block wx:if="{{view==='sell' || view==='stock'}}">
+   <view class="hint" wx:if="{{view==='sell'}}">仅在没有原单时扫码补录。已有凭据请直接在购货记录里关联。</view>
+   <view class="search">
+    <input class="input" confirm-type="search" placeholder="搜名称、条码或批号" value="{{query}}" maxlength="80" bindinput="search" disabled="{{busy}}"/>
+    <button class="primary scan" bindtap="scan" disabled="{{busy}}"><view class="scanner"><view/></view>扫码</button>
+   </view>
+   <view class="filters"><button wx:for="{{filters}}" wx:key="*this" class="{{category===item?'chosen':''}}" disabled="{{busy}}" data-key="{{item}}" bindtap="category">{{item}}</button></view>
+   <view class="section"><text>{{matches}} 个批次</text><button bindtap="refresh" disabled="{{busy}}">刷新库存</button><button class="accent" wx:if="{{view==='stock'}}" data-key="inbound" bindtap="inbound" disabled="{{busy}}">扫码入库</button></view>
+   <view class="list" wx:if="{{products.length}}">
+    <view class="sku" wx:for="{{products}}" wx:key="id">
+     <view class="spread"><view class="name">{{item.name}}</view><text class="price">{{item.priceText}}<text class="unit"> / {{item.unit}}</text></text></view>
+     <view class="meta">{{item.spec}} · {{item.maker}}</view>
+     <view class="meta">批号 {{item.batch}}</view>
+     <view wx:if="{{item.expiresOn}}" class="meta">有效至 {{item.expiresOn}}</view>
+     <view wx:if="{{view==='stock'}}" class="meta">条码 {{item.barcode}}</view>
+     <view class="spread controls">
+      <text class="{{item.block?'warn':'remaining'}}">{{item.block || '库存 '+item.stock+item.unit}}</text>
+      <button wx:if="{{view==='stock'}}" class="refill" disabled="{{busy||item.block==='已过期'}}" bindtap="inbound" data-key="{{item.id}}">补库存</button>
+      <view wx:else class="stepper">
+       <block wx:if="{{item.quantity}}">
+        <button disabled="{{busy}}" aria-label="减少一件" data-key="{{item.id}}" data-diff="-1" bindtap="step">−</button>
+        <text>{{item.quantity}}</text>
+       </block>
+       <button wx:if="{{!item.block}}" class="add" disabled="{{busy||item.quantity>=item.stock}}" aria-label="增加一件" data-key="{{item.id}}" data-diff="1" bindtap="step">＋</button>
+      </view>
+     </view>
+    </view>
+   </view>
+   <button wx:if="{{products.length<matches}}" bindtap="more" class="secondary">显示更多批次</button>
+   <view wx:if="{{!matches && !busy && !error}}" class="empty muted">
+    <view>{{catalogCount?'没有匹配的商品':'当前门店还没有商品'}}</view>
+    <button wx:if="{{view==='sell' || !catalogCount}}" class="secondary" bindtap="inbound">扫码入库</button>
+   </view>
+   <view class="checkout" wx:if="{{view==='sell'}}">
+    <view><view class="small muted">已选 {{cart.length}} 批 · {{units}} 件</view><view class="amount">{{totalText}}</view></view>
+    <button class="primary" disabled="{{!units||busy||!catalogCount}}" bindtap="checkout">核对购货清单</button>
+   </view>
+  </block>
+  <block wx:elif="{{view==='inbound'}}">
+   <view class="spread gap"><text class="section-title">扫码入库</text><button class="edit" disabled="{{busy||uncertain}}" bindtap="back">返回库存</button></view>
+   <block wx:if="{{!product.barcode}}">
+    <button class="primary gap scan" bindtap="scan" disabled="{{busy}}"><view class="scanner"><view/></view>扫描商品条形码</button>
+    <view class="meta gap">自动查找已导入的供货资料和本店商品，首次登记后可重复使用。</view>
+    <view class="search gap">
+     <input class="input" maxlength="64" value="{{lookup}}" placeholder="也可手动输入商品条码" confirm-type="search" bindconfirm="searchCode" bindinput="typeCode" disabled="{{busy}}"/>
+     <button class="refill" disabled="{{busy||!lookup}}" bindtap="searchCode">查码</button>
+    </view>
+   </block>
+   <block wx:else>
+    <view class="form">
+     <view class="spread gap"><view class="name">{{product.name||'新商品'}}</view><button class="edit" bindtap="replace" disabled="{{busy||uncertain}}">换商品</button></view>
+     <view class="meta">条码 {{product.barcode}}</view>
+     <view class="meta" wx:if="{{known}}">{{product.spec}} · {{product.maker}}</view>
+     <view class="spread">
+      <view class="column"><text class="label">本次入库数量{{product.unit?'（'+product.unit+'）':''}}</text>
+       <input type="number" class="input" value="{{product.stock}}" placeholder="整数" maxlength="7" disabled="{{busy||uncertain}}" bindinput="edit" data-key="stock"/>
+      </view>
+      <button class="primary scan repeat" disabled="{{busy||uncertain}}" bindtap="scan"><view class="scanner"><view/></view>再扫一件</button>
+     </view>
+     <text class="label">本批生产批号</text>
+     <input class="input" value="{{product.batch}}" maxlength="60" placeholder="按本批商品标注填写" data-key="batch" bindinput="edit" disabled="{{busy||uncertain}}"/>
+     <view class="spread"><text class="label">有效期</text><button class="edit" wx:if="{{product.expiresOn}}" disabled="{{busy||uncertain}}" bindtap="clearDate">清空</button></view>
+     <picker mode="date" value="{{product.expiresOn||today}}" start="{{today}}" bindchange="edit" data-key="expiresOn" disabled="{{busy||uncertain}}"><view class="input spread">{{product.expiresOn || '按实物选日期，未标注可留空'}}<view class="chevron"/></view></picker>
+     <text class="label">销售单价（元）</text><input type="digit" class="input" value="{{product.price}}" placeholder="未提供可留空" maxlength="10" disabled="{{busy||uncertain}}" bindinput="edit" data-key="price"/>
+    </view>
+    <view class="form">
+     <view class="name gap">商品资料</view>
+     <text class="label">分类</text>
+     <picker range="{{categories}}" data-key="category" bindchange="edit" disabled="{{busy||uncertain}}"><view class="input spread">{{product.category || '请选择分类'}}<view class="chevron"/></view></picker>
+     <view wx:for="{{fields}}" wx:key="id">
+      <text class="label">{{item.label}}</text><input class="input" value="{{product[item.id]}}" maxlength="{{item.max}}" disabled="{{busy||uncertain}}" placeholder="请填写{{item.label}}" data-key="{{item.id}}" bindinput="edit"/>
+     </view>
+    </view>
+    <checkbox-group class="verify" bindchange="checkBatch"><label><checkbox value="verified" checked="{{checked}}" color="#233821" disabled="{{busy||uncertain}}"/>已核对本批实物、生产批号、有效期和数量</label></checkbox-group>
+    <view class="meta">同一批号会增加库存。不同批次请分别扫码登记。</view>
+   </block>
+  </block>
+  <block wx:elif="{{view==='checkout'}}">
+   <view class="spread gap"><text class="section-title">核对购货清单</text><button class="edit" disabled="{{busy||uncertain}}" bindtap="back">继续选商品</button></view>
+   <view class="list">
+    <view class="sku" wx:for="{{cart}}" wx:key="id">
+     <view class="spread"><view class="name">{{item.name}}</view><text class="price">{{item.subtotal}}</text></view>
+     <view class="meta">{{item.spec}} · 批号 {{item.batch}}</view>
+     <view class="spread controls">
+      <text class="{{item.block?'warn':'remaining'}}">{{item.block || item.priceText+' / '+item.unit}}</text>
+      <view class="stepper">
+       <button disabled="{{busy||uncertain}}" aria-label="减少一件" data-key="{{item.id}}" data-diff="-1" bindtap="step">−</button>
+       <text>{{item.quantity}}</text>
+       <button class="add" aria-label="增加一件" disabled="{{busy||uncertain||item.block||item.quantity>=item.stock}}" data-key="{{item.id}}" data-diff="1" bindtap="step">＋</button>
+      </view>
+     </view>
+    </view>
+    <view class="spread summary"><text>共 {{units}} 件</text><text class="amount">{{totalText}}</text></view>
+   </view>
+   <view class="meta gap">仅生成购货记录，不改动库存，不生成田间施用记录。</view>
+  </block>
+  <block wx:elif="{{view==='history'}}">
+   <view class="spread gap"><text class="section-title">{{seller?'本店购货记录':'农资购买记录'}}</text><button class="edit" disabled="{{busy}}" bindtap="refresh">刷新</button></view>
+   <view class="hint" wx:if="{{seller}}">原单已关联的无需再操作。未关联时，核对单号并征得购货人同意后，可用手机碰卡关联。</view>
+   <view class="hint" wx:else>门店接入后，已授权关联的购买记录会自动显示，无需再次刷卡或录入。</view>
+   <view class="search" wx:if="{{seller}}">
+    <input class="input" value="{{number}}" bindinput="typeNumber" confirm-type="search" bindconfirm="queryOrders" placeholder="按完整原单号查找" maxlength="80" disabled="{{busy}}"/>
+    <button class="refill" disabled="{{busy}}" bindtap="queryOrders">查单</button>
+    <button class="edit" disabled="{{busy}}" bindtap="allOrders">全部</button>
+   </view>
+   <view class="meta" wx:if="{{!error&&!loading}}">共 {{orderCount}} 笔{{seller?'':' · 仅显示与当前主体关联的凭据'}}</view>
+   <view class="list" wx:if="{{orders.length}}">
+    <button class="sale" wx:for="{{orders}}" wx:key="id" data-key="{{item.id}}" bindtap="receipt">
+     <view class="spread"><text class="name">{{seller?item.first:item.title}}</text><text class="price">{{item.totalText}}</text></view>
+     <view class="meta">{{seller?'单号 '+item.number:item.first+' 等 '+item.lines+' 项'}}</view>
+     <view class="spread meta"><text>{{item.at}} · {{item.state}}</text>
+      <text wx:if="{{item.canLink}}" class="associate">可碰卡关联</text>
+      <text wx:elif="{{seller && item.linked}}">已关联</text>
+      <view wx:else class="chevron"/>
+     </view>
+    </button>
+   </view>
+   <view class="empty muted" wx:elif="{{!busy&&!error}}">{{number?'未找到该原单，请核对单号。':seller?'暂无购货记录，请核对门店是否已接入。':'暂无已关联的购货记录。'}}</view>
+   <button class="secondary" wx:if="{{hasNext}}" disabled="{{busy}}" bindtap="moreOrders">更多记录</button>
+  </block>
+  <block wx:elif="{{view==='receipt' && detail}}">
+   <view class="ticket">
+    <view class="spread"><text class="section-title">购货凭据</text><text class="pill">{{detail.status}}</text></view>
+    <view class="meta">{{detail.shopName}} · {{detail.at}}</view>
+    <view class="meta">单号 {{detail.number}}</view>
+    <view class="dashed"/>
+    <view class="ticket-line" wx:for="{{detail.items}}" wx:key="productId">
+     <view class="spread"><text class="name">{{item.name}}</text><text class="price">{{item.subtotal}}</text></view>
+     <view class="meta">{{item.spec}} · {{item.unitPrice}} × {{item.quantity}}{{item.unit}}</view>
+     <view class="meta" wx:if="{{item.maker||item.batch}}">{{item.batch?'批号 '+item.batch+' ':''}}{{item.maker}}</view>
+     <view class="meta warn" wx:if="{{!detail.voided&&item.returnedQuantity}}">已退 {{item.returnedQuantity}}{{item.unit}} · 退货金额 {{item.refund}}</view>
+    </view>
+    <view class="dashed"/>
+    <view class="spread meta"><text>原单金额</text><text>{{detail.gross}}</text></view>
+    <view wx:if="{{!detail.voided}}" class="spread meta"><text>退货金额</text><text>{{detail.refund}}</text></view>
+    <view class="spread"><text>{{detail.voided?'已作废':'合计'}}</text><text class="amount">{{detail.totalText}}</text></view>
+    <view class="meta" wx:if="{{seller}}">{{detail.linked?'已关联购货人':'未关联购货人'}}</view>
+   </view>
+   <view class="meta gap">购货凭据只记录商品与金额，实际施用需另行确认。</view>
+   <block wx:if="{{seller && detail.canLink}}">
+    <button class="primary gap" wx:if="{{!reading}}" bindtap="readCard" disabled="{{busy}}" loading="{{busy}}">碰农事卡关联本单</button>
+    <block wx:else>
+     <view class="hint">请将购货人的农事卡贴近手机背面，读卡后将关联当前凭据。</view>
+     <button class="secondary" bindtap="stopReading">取消读卡</button>
+    </block>
+   </block>
+   <button class="secondary" bindtap="back" disabled="{{busy}}">返回记录</button>
+  </block>
+  <block wx:if="{{view==='inbound' || view==='checkout'}}">
+   <view class="error" wx:if="{{error}}">{{error}}</view>
+   <button wx:if="{{uncertain}}" class="primary gap" bindtap="retry" disabled="{{busy}}" loading="{{busy}}">重试原单</button>
+   <button wx:elif="{{view==='checkout'||product.barcode}}" class="primary gap" disabled="{{busy||reading}}" loading="{{busy}}" bindtap="submit">{{view==='inbound'?'确认入库':'保存购货记录  '+totalText}}</button>
+  </block>
+  <view class="empty muted" wx:if="{{loading}}">正在读取…</view>
+ </block>
+</view>

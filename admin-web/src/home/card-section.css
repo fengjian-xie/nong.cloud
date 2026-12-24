@@ -1,0 +1,74 @@
+.xq-home .xq-section.xq-card-section { max-width:1144px; padding-block:36px 60px; --pass-edge:#d9d8c6; --pass-paper:#fffdf7; }
+.pass-heading,.pass-row,.pass-product div,.pass-info summary,.pass-entry span:first-child,.pass-explain li { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.pass-heading { justify-content:flex-start; margin-bottom:24px; gap:22px }
+.xq-home .pass-heading h1 { font:900 clamp(32px,3.3vw,44px)/1.3 var(--vi-serif); letter-spacing:.01em }
+.pass-heading span { display:flex; gap:6px; align-items:center; color:var(--vi-muted); border-left:1px solid var(--pass-edge); padding-left:20px; font-size:14px }
+.pass-grid { display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1fr); gap:clamp(38px,5.5vw,82px); align-items:start }
+.pass-holder { min-width:0 }
+.pass-holder .farm-card-flip { width:100% }
+.pass-holder .farm-card-hint { margin:3px auto 9px }
+.pass-info h2,.pass-receipt h2,.pass-log h2,.pass-explain h2 { font:900 26px/1.4 var(--vi-serif); letter-spacing:.01em }
+.xq-home .pass-info h2 { font-size:22px }
+.xq-home .pass-info p,.xq-home .pass-explain p { font-size:15px; color:var(--vi-muted); margin-top:9px; line-height:1.8 }
+.pass-info details { margin-top:16px; border-block:1px solid var(--pass-edge); font-size:15px }
+.pass-info summary { list-style:none; cursor:pointer; min-height:52px; font-weight:600 }
+.pass-info summary::-webkit-details-marker { display:none }
+.pass-info details[open] svg { transform:rotate(180deg) }
+.pass-info details[open] p { margin:0 0 16px }
+.pass-receipt { --pad:clamp(22px,2.6vw,38px); border:1px solid var(--pass-edge); border-radius:16px; background:var(--pass-paper); padding:26px var(--pad) 22px; scroll-margin-top:105px; box-shadow:0 12px 30px -23px #23382140 }
+.pass-demo { font-size:13px; color:#73572e; background:#f7edd9; padding:3px 10px; border-radius:5px }
+.xq-home .pass-receipt .xq-section-tabs { margin-top:14px; border-bottom-color:var(--pass-edge) }
+.xq-home .pass-receipt .xq-section-tabs button { font:500 16px/1.6 var(--vi-sans); color:var(--vi-muted); padding:12px 0 }
+.xq-home .pass-receipt .xq-section-tabs button[aria-selected=true] { border-color:var(--vi-gold); color:var(--vi-forest); font-weight:700 }
+.pass-product { padding:22px 0 15px }
+.pass-product h3,.pass-product strong { font:650 21px/1.45 var(--vi-sans) }
+.pass-product strong { font-variant-numeric:tabular-nums }
+.pass-receipt dl { margin:0; display:grid; gap:8px; font-size:15px }
+.pass-receipt dl>div { display:flex; justify-content:space-between; gap:10px }
+.pass-receipt dd { margin:0; text-align:right; font-weight:550 }
+.pass-receipt dt { color:var(--vi-muted); flex-shrink:0 }
+.pass-perforation { position:relative; margin:24px 0; border-top:1px dashed #c6c6ae }
+.pass-perforation:before,.pass-perforation:after { content:''; position:absolute; top:-11px; width:10px; height:20px; background:var(--vi-paper); border:1px solid var(--pass-edge) }
+.pass-perforation:before { left:calc(0px - var(--pad) - 2px); border-left:none; border-radius:0 20px 20px 0 }
+.pass-perforation:after { right:calc(0px - var(--pad) - 2px); border-right:none; border-radius:20px 0 0 20px }
+.xq-home .pass-confirm button { min-height:48px; display:flex; align-items:center; justify-content:center; padding:0 28px; gap:10px; border:1px solid var(--vi-forest); border-radius:50px; font-size:16px; font-weight:600 }
+.xq-home .pass-action { background:var(--vi-forest); color:white }
+.xq-home .pass-action:hover { background:#395238 }
+.pass-reset { background:transparent }
+.xq-home .pass-disclaimer { margin-top:15px; font-size:13px; color:var(--vi-muted) }
+.pass-wait,.pass-done { display:flex; align-items:center; gap:8px; color:#a14017; font-size:14px }
+.pass-done { color:#355930 }
+.pass-wait:before,.pass-done:before { content:''; width:7px; height:7px; border-radius:50%; background:var(--vi-gold) }
+.pass-done:before { background:#5d8048 }
+.pass-log,.pass-explain { margin-top:44px }
+.pass-log .pass-row { padding-bottom:16px; border-bottom:1px solid var(--pass-edge) }
+.pass-log h2 small { font:400 14px var(--vi-sans); color:var(--vi-muted); margin-left:12px }
+.xq-home .pass-log select { width:auto; border-radius:8px; background:transparent; border:1px solid #c9cbb7; color:inherit; padding:0 12px; min-height:40px; font-size:14px }
+.xq-home button.pass-entry { display:grid; grid-template-columns:1.15fr 1fr 1fr .45fr 24px; align-items:center; gap:14px; width:100%; min-height:70px; text-align:left; border:0; border-bottom:1px solid var(--pass-edge); font-size:15px; background:transparent; padding:12px 4px }
+.xq-home button.pass-entry:hover { background:#f2eddf }
+.pass-entry span:first-child { justify-content:flex-start; font-weight:650 }
+.pass-empty { padding:32px 0; text-align:center; color:var(--vi-muted) }
+.pass-explain ol { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); margin:18px 0; padding:0; gap:12px }
+.pass-explain li { justify-content:start; border-top:1px solid var(--pass-edge); padding-top:12px }
+.pass-explain li span { color:#a14017; font-size:14px }
+@media(max-width:860px){
+ .xq-home .xq-section.xq-card-section { max-width:545px; padding-block:22px 44px }
+ .pass-heading { margin-bottom:18px; justify-content:space-between; gap:8px }
+ .pass-heading span { padding-left:0; border:0; font-size:13px }
+ .pass-grid { grid-template-columns:1fr; gap:22px }
+ .pass-holder .farm-card-hint { margin-bottom:2px }
+ .pass-receipt { --pad:18px; padding-block:20px; scroll-margin-top:80px }
+ .pass-receipt h2,.pass-log h2,.pass-explain h2 { font-size:22px }
+ .pass-info h2,.pass-product h3,.pass-product strong { font-size:18px }
+ .pass-product div { gap:6px }
+ .pass-info details { margin-top:12px }
+ .pass-log h2 small { display:none }
+ .pass-log,.pass-explain { margin-top:28px }
+ .xq-home button.pass-entry { grid-template-columns:1fr auto 18px; gap:4px 10px; font-size:14px }
+ .pass-entry span:first-child { gap:7px }
+ .pass-entry span:nth-child(2) { grid-column:1; grid-row:2; padding-left:29px; color:var(--vi-muted); font-size:13px }
+ .pass-entry span:nth-child(3) { text-align:right }
+ .pass-entry span:nth-child(4) { grid-column:2; grid-row:2; justify-content:flex-end; font-size:13px }
+ .pass-entry>svg { grid-column:3; grid-row:1/3 }
+ .pass-explain ol { grid-template-columns:1fr 1fr }
+}

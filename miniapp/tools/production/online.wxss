@@ -1,0 +1,10 @@
+.online .mark{width:300rpx;height:100rpx;display:block;margin-bottom:30rpx}
+.online .title{font-family:"Source Han Serif SC","Songti SC",serif;font-weight:800}
+.online .primary,.online .secondary{width:100%;border-radius:60rpx}
+.online-grid{display:flex;gap:16rpx;flex-wrap:wrap;margin:28rpx 0}
+.online-entry{width:calc(50% - 8rpx);min-height:118rpx;display:flex;justify-content:space-between;align-items:center;gap:12rpx;text-align:left;padding:20rpx 28rpx;background:#fffdf7;border:1rpx solid #d8d9c5;border-radius:18rpx;font-weight:600}
+.online-entry.highlight{width:100%;background:#233821;color:#fffdf7;font-size:34rpx}
+.online-entry.highlight .chevron{border-color:#fffdf7}
+.online-entry.deliver {width:100%;background:#f4d8b8;color:#58351e;font-size:34rpx}
+.online .mark { margin-bottom:5rpx; }
+.xq-position { font-size:25rpx; color:#54644b; letter-spacing:2rpx; margin-bottom:28rpx; }

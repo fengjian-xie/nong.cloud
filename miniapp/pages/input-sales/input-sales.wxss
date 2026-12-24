@@ -1,0 +1,60 @@
+.counter{padding:24rpx 28rpx calc(48rpx + env(safe-area-inset-bottom));line-height:1.45}
+.counter.reserve{padding-bottom:calc(190rpx + env(safe-area-inset-bottom))}
+.counter button{font-weight:600}
+.counter button[disabled]{color:inherit;opacity:.48}
+.counter .primary[disabled],.stepper .add[disabled]{color:#fff}
+.masthead{display:flex;align-items:center;gap:14rpx;min-height:56rpx}
+.masthead image{width:54rpx;height:54rpx;flex:none}
+.masthead text{font-size:30rpx;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs,.filters{display:flex;align-items:center}
+.tabs{margin:26rpx 0 30rpx;justify-content:space-between;gap:10rpx;border-bottom:1rpx solid #dcdac7}
+.tabs button{min-height:86rpx;font-size:32rpx;border-bottom:6rpx solid transparent;color:#59634f;text-align:left}
+.tabs .selected{font-size:38rpx;border-color:#233821;color:#233821;font-weight:800}
+.spread,.controls,.search,.section,.checkout,.stepper{display:flex;align-items:center;justify-content:space-between;gap:16rpx}
+.search input,.column{flex:1;min-width:0}
+.counter .input{background:#fffdf7;height:92rpx;border:1rpx solid #d5d7c3;border-radius:16rpx;font-size:29rpx}
+.scan{gap:13rpx;min-height:92rpx;border-radius:16rpx}
+.scanner{display:flex;align-items:center;width:36rpx;height:32rpx;border:3rpx solid #fffdf6;border-radius:6rpx;position:relative}
+.scanner view{width:42rpx;height:4rpx;position:absolute;left:-6rpx;background:#fffdf6;box-shadow:0 5rpx #233821,0 -5rpx #233821}
+.filters{margin-top:22rpx;gap:6rpx}
+.filters button{flex:1;min-height:78rpx;white-space:nowrap;border-radius:14rpx;font-size:27rpx;color:#485943}
+.filters .chosen{background:#233821;color:#fffdf7}
+.section{color:#59634f;font-size:26rpx;margin:14rpx 0 10rpx}
+.section text{flex:1}
+.section button,.edit{min-height:78rpx;font-size:27rpx;padding:0 8rpx}
+.section .accent,.refill{padding:12rpx 20rpx;min-height:82rpx;background:#f4d8b8;color:#68391b;border-radius:14rpx;font-size:27rpx}
+.list,.form,.ticket{background:#fffefa;border:1rpx solid #e4e2d3;border-radius:22rpx;padding:0 26rpx}
+.sku,.sale,.summary{padding:26rpx 0;border-bottom:1rpx solid #e3e3d8}
+.sku:last-child,.sale:last-child,.summary{border-bottom:0}
+.name{font-size:32rpx;font-weight:650;min-width:0;word-break:break-all}
+.price,.amount{font-weight:700;font-variant-numeric:tabular-nums;font-size:33rpx;color:#233821;white-space:nowrap}
+.price{font-size:32rpx}
+.amount{font-size:41rpx}
+.unit,.meta{font-size:25rpx;color:#616956;font-weight:400}
+.meta{margin-top:7rpx;word-break:break-all;line-height:1.52}
+.remaining,.warn{font-size:27rpx}
+.warn{color:#aa421e}
+.controls{margin-top:14rpx;min-height:84rpx}
+.stepper{flex:none;gap:10rpx;font-weight:650;font-size:32rpx}
+.stepper button{width:86rpx;height:86rpx;background:#edf0e4;border-radius:20rpx;font-size:40rpx;line-height:84rpx}
+.stepper text{min-width:48rpx;text-align:center}
+.stepper .add{background:#233821;color:#fff}
+.checkout{position:fixed;bottom:0;left:0;right:0;padding:20rpx 30rpx calc(20rpx + env(safe-area-inset-bottom));background:#fffdf7;border-top:1rpx solid #d8d9c7;z-index:10;box-shadow:0 -6rpx 30rpx rgba(36,50,30,.06)}
+.checkout .amount{font-size:38rpx;white-space:normal;word-break:break-all}
+.checkout .primary{min-width:250rpx;min-height:98rpx;border-radius:18rpx}
+.section-title{font-family:"Source Han Serif SC","Songti SC",serif;font-weight:800;font-size:40rpx}
+.hint{background:#e5eddc;padding:18rpx 22rpx;font-size:27rpx;border-radius:14rpx;margin:20rpx 0}
+.form,.ticket,.list{margin-top:18rpx}
+.form{padding-bottom:26rpx}
+.form .label{margin:24rpx 0 12rpx;font-weight:600;font-size:27rpx}
+.sale{width:100%;text-align:left}
+.ticket{padding:36rpx 32rpx}
+.ticket-line{padding-bottom:23rpx}
+.dashed{border-top:2rpx dashed #c9cbb8;margin:22rpx 0}
+.repeat{align-self:flex-end;min-width:245rpx}
+.verify{display:block;margin:24rpx 0 10rpx;font-size:28rpx}
+.verify label{display:flex;align-items:center;min-height:86rpx;gap:12rpx}
+.edit{flex:none}
+.associate{color:#703f13;background:#f8e9d2;padding:7rpx 12rpx;font-size:23rpx;border-radius:12rpx;flex:none}
+.ticket .meta,.sale .meta{word-break:break-all}
+.ticket .amount{font-size:37rpx}

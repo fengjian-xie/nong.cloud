@@ -1,0 +1,35 @@
+.delivery {padding-top:22rpx;word-break:break-word}
+.dl-top,.dl-tools,.dl-pair,.dl-steps,.dl-filters {display:flex;justify-content:space-between;align-items:center;gap:16rpx}
+.dl-head,.dl-nav {font-size:26rpx;font-weight:600;margin-bottom:18rpx}
+.dl-label {color:#a1441c;flex-shrink:0}
+.dl-hero {color:#fff9ee;background:#233821;border-radius:24rpx;padding:24rpx 28rpx}
+.dl-title,.dl-name {font-size:41rpx;line-height:1.35;font-family:"Source Han Serif SC","Songti SC",serif;font-weight:800}
+.dl-name {font-size:33rpx}
+.dl-link {min-height:72rpx;font-weight:600;font-size:27rpx;padding:0 12rpx}
+.dl-hero .dl-link {color:#fef8e8}
+.dl-stat {flex:1;text-align:center;color:#fff8ec;font-size:25rpx;border-bottom:5rpx solid transparent;padding:6rpx 0}
+.dl-stat view {font-size:44rpx;font-weight:600;line-height:1.35}
+.dl-stat.chosen {color:#ffb989;border-color:#ffb989}
+.dl-desc {color:#f7ddbf;font-weight:550;font-size:29rpx;margin-top:12rpx}
+.dl-tools {margin:10rpx 0 18rpx}
+.dl-action {flex:1;font-size:29rpx;font-weight:650;border-bottom:1rpx solid #cecdb9;min-height:84rpx}
+.dl-card {display:block;width:100%;background:#fffdf8;border:1rpx solid #dedbca;text-align:left;border-radius:20rpx;margin-top:18rpx;padding:22rpx 24rpx}
+.dl-meta,.dl-hint {font-size:25rpx;color:#56624f;line-height:1.65;margin-top:8rpx}
+.dl-hint {margin:20rpx 0}
+.dl-bottom,.dl-nav {font-size:27rpx;border-top:1rpx solid #dedbca;margin-top:14rpx;padding-top:12rpx}
+.dl-total {font-weight:650;font-size:30rpx}
+.dl-chip,.dl-success {background:#e5ecdb;color:#25422b;font-size:24rpx;border-radius:10rpx;padding:6rpx 12rpx;flex-shrink:0}
+.dl-success {margin-bottom:18rpx;padding:16rpx 22rpx;font-size:27rpx}
+.dl-alert {color:#a1441c;background:#f9e6d6}
+.dl-filters {gap:4rpx;margin-top:12rpx;flex-wrap:wrap}
+.dl-filter {font-size:24rpx;padding:14rpx 10rpx;border-radius:12rpx}
+.dl-filter.chosen {background:#e1ead5;font-weight:650}
+.dl-block {border-top:1rpx solid #d5d7c8;margin-top:22rpx;padding-top:20rpx}
+.dl-pair,.dl-history {font-size:27rpx;padding-top:12rpx}
+.dl-pair text:first-child {color:#56624f;flex-shrink:0}
+.dl-pair text:last-child {text-align:right;word-break:break-all}
+.dl-steps {margin-top:22rpx}
+.dl-steps view {flex:1;font-size:25rpx;border-top:5rpx solid #74866b;color:#e3e9d8;padding-top:8rpx}
+.dl-steps .done {border-color:#ffb989;color:#ffb989}
+.dl-field {display:block;margin:24rpx 0 10rpx;font-size:28rpx;font-weight:550}
+.delivery .primary,.delivery .secondary {width:100%;border-radius:60rpx}

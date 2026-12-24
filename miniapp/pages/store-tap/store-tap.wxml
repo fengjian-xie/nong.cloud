@@ -1,0 +1,105 @@
+<view class="tap-page {{stage==='review'||stage==='reading'||stage==='checking'?'dock-space':''}}">
+ <view class="store">
+  <image src="/assets/vi-mark.png" mode="aspectFit"/>
+  <text>{{org || '乡桥农业'}}</text>
+ </view>
+ <block wx:if="{{stage==='blocked'}}">
+  <view class="focus-title">需要门店身份</view>
+  <view class="caption">{{notice}}</view>
+  <button class="solid gap" bindtap="workspace">返回工作台</button>
+ </block>
+ <block wx:elif="{{stage==='list'}}">
+  <view class="between top">
+   <view class="focus-title">待关联小票</view>
+   <button bindtap="all" class="text-btn" disabled="{{loading}}">刷新列表</button>
+  </view>
+  <view class="caption">选择本次购货的小票。已归户、全退和作废的凭据自动略过。</view>
+  <view class="query">
+   <input class="search" value="{{input}}" bindinput="edit" bindconfirm="search" maxlength="80" confirm-type="search" placeholder="输入完整单号" disabled="{{loading}}"/>
+   <button class="solid" bindtap="search" disabled="{{loading}}">查找</button>
+  </view>
+  <button wx:if="{{filter}}" class="text-btn" bindtap="all" disabled="{{loading}}">查看全部待关联小票</button>
+  <view wx:if="{{notice}}" class="warning">{{notice}}</view>
+  <view wx:if="{{rows.length}}" class="list">
+   <button wx:for="{{rows}}" wx:key="id" class="record" disabled="{{loading}}" bindtap="choose" data-id="{{item.id}}">
+    <view class="between">
+     <text class="time">{{item.at}}</text>
+     <text class="value">{{item.total}}</text>
+    </view>
+    <view class="description">{{item.contents}}</view>
+    <view class="between last"><text class="number">单号 {{item.number}}</text><view class="go"><text>{{item.status==='部分退货'?'部分退货':'核对'}}</text><view class="chevron"/></view></view>
+   </button>
+  </view>
+  <view wx:elif="{{!loading&&!notice}}" class="empty-box">
+   <image mode="aspectFit" src="/assets/farm-card-front.png"/>
+   <view class="section-title">{{filter?'未找到待关联的原单':more?'近期小票均无需关联':'暂无待关联小票'}}</view>
+   <view class="caption">{{filter?'请核对单号，或确认这张小票是否已经归户。':'待门店传入新的购货记录后，请刷新查看。'}}</view>
+  </view>
+  <button wx:if="{{more}}" bindtap="next" loading="{{loading}}" disabled="{{loading}}" class="outline gap">查看更早的小票</button>
+  <view wx:elif="{{loading}}" class="loading">正在读取本店小票…</view>
+ </block>
+ <block wx:elif="{{stage==='review'}}">
+  <view class="between top">
+   <view class="focus-title">核对本单</view><button class="text-btn" bindtap="all">更换小票</button>
+  </view>
+  <view class="slip">
+   <view class="between"><text class="time">{{detail.at}}</text><text class="chip">{{detail.status}}</text></view>
+   <view class="number">单号 {{detail.number}}</view>
+   <view class="divider"/>
+   <view wx:for="{{detail.items}}" wx:key="productId" class="line">
+    <view class="between"><text class="description">{{item.name}}</text><text class="unit">{{item.subtotal}}</text></view>
+    <view class="detail">{{item.spec?item.spec+' · ':''}}单价 {{item.unitPrice}} × {{item.quantity}}{{item.unit}}</view>
+    <view class="detail" wx:if="{{item.batch}}">批号 {{item.batch}}</view>
+    <view class="detail returned" wx:if="{{item.returnedQuantity}}">已退 {{item.returnedQuantity}}{{item.unit}} · {{item.refund}}</view>
+   </view>
+   <view class="divider"/>
+   <view class="between detail" wx:if="{{detail.status==='部分退货'}}"><text>原金额 {{detail.gross}}</text><text>已退 {{detail.refund}}</text></view>
+   <view class="between"><text>{{detail.status==='部分退货'?'退后合计':'合计'}}</text><text class="value">{{detail.totalText}}</text></view>
+  </view>
+  <view class="caption gap">只将本张购货凭据关联到持卡人，不改动商品、价格或库存。</view>
+  <view wx:if="{{notice}}" class="warning">{{notice}}</view>
+  <view class="dock">
+   <checkbox-group bindchange="consent"><label class="approval"><checkbox value="consent" checked="{{agreed}}" color="#233821"/>已核对小票，并征得持卡人同意</label></checkbox-group>
+   <view class="actions">
+    <button class="solid" bindtap="start" disabled="{{!agreed}}"><view class="radio"><view/><view/><view/></view>开始感应</button>
+    <button class="outline" bindtap="scan" disabled="{{!agreed}}"><view class="finder"><view/></view>扫卡背码</button>
+   </view>
+  </view>
+ </block>
+ <block wx:elif="{{stage==='checking'||stage==='reading'||stage==='linking'}}">
+  <view class="center">
+   <view class="focus-title">{{stage==='checking'?'正在核对原单':stage==='linking'?'正在关联本单':mode==='qr'?'扫描卡背码':'等待农事卡'}}</view>
+   <view class="caption">{{stage==='checking'?'核对门店和小票是否仍可关联':stage==='linking'?'已读到卡片，正在确认关联结果':mode==='qr'?'请用相机对准卡背的二维码':'请将单张农事卡贴近手机背面，保持片刻'}}</view>
+   <view class="art {{stage==='reading'?'listening':''}}" aria-hidden="true">
+    <view class="halo outer"/><view class="halo inner"/>
+    <view class="phone"><view class="camera"><view/><view/></view><image src="/assets/vi-mark.png" mode="aspectFit"/></view>
+    <image class="card" src="/assets/farm-card-front.png" mode="aspectFit"/>
+   </view>
+   <view class="tiny">卡面示意</view>
+  </view>
+  <view class="locked">
+   <view class="between"><text class="time">{{detail.at}}</text><text class="unit">{{detail.totalText}}</text></view>
+   <view class="number">单号 {{detail.number}}</view>
+  </view>
+  <view class="dock" wx:if="{{stage!=='linking'}}"><button class="outline" bindtap="cancel">{{mode==='qr'?'取消扫码':'取消感应'}}</button></view>
+ </block>
+ <block wx:elif="{{stage==='success'||stage==='failed'}}">
+  <view class="center">
+   <view class="seal {{stage==='failed'?'attention':''}}">
+    <view wx:if="{{stage==='success'}}" class="tick"/><text wx:else>!</text>
+   </view>
+   <view class="focus-title">{{stage==='success'?'本单已关联':refreshOnly?'请重新核对':'未能关联'}}</view>
+   <view class="caption">{{stage==='success'?'持卡人可在「农资购买记录」中查看。':notice}}</view>
+  </view>
+  <view class="locked">
+   <view class="between"><text class="time">{{detail.at}}</text><text class="value">{{detail.totalText}}</text></view>
+   <view class="number">单号 {{detail.number}}</view>
+  </view>
+  <button wx:if="{{stage==='success'}}" class="solid gap" bindtap="all">查看其他待关联小票</button>
+  <block wx:elif="{{!refreshOnly}}">
+   <button class="solid gap" bindtap="retry">{{mode==='qr'?'重新扫码':'重新感应'}}</button>
+   <button class="outline gap" bindtap="cancel">返回核对本单</button>
+  </block>
+  <button wx:else class="solid gap" bindtap="all">刷新待关联小票</button>
+ </block>
+</view>

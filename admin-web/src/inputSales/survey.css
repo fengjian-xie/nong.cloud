@@ -1,0 +1,7 @@
+.sv-actions,.sv-item,.sv-item>div:last-child,.sv-wish{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sv-actions{margin-bottom:12px}.sv-actions strong{font-size:20px;margin-right:auto}
+.sv-item{padding:20px 0;border-top:1px solid #d9e1d9;justify-content:space-between;margin-top:14px}
+.sv-item>div:first-child{min-width:32%}.sv-item>div:last-child{justify-content:end}
+.is-app .sv-wish input{width:18px;height:18px}
+.survey .is-paper p{line-height:1.85;font-size:14px}
+@media(max-width:710px){.survey .is-head-in{min-height:60px;padding-top:0}.sv-item{display:grid}.sv-item>div:last-child{justify-content:start}.sv-actions{gap:5px}.sv-actions strong{font-size:16px}.survey .is-title h1{font-size:19px}}

@@ -18,7 +18,9 @@ function check(row,contract){assert.deepEqual(Object.keys(row).sort(),Object.key
 before(async()=>{for(const [name,set]of [['admin.local',v=>admin=v],['farmer.local',v=>farmer=v],['provider.local',v=>provider=v]])set(await ok('/auth/password/login',{body:{username:name,password}}));await ok('/identities/identity-provider/switch',{token:provider.token,body:{}});await ok('/identities/identity-farmer/switch',{token:farmer.token,body:{}})})
 test('database rows match the same camelCase, time, number and nullable contract in every implemented list',async()=>{
  await write('/farm-activities',farmer.token,{plotId:'plot-local-001',operation:'格式核对',note:'保留说明',clientSeq:randomUUID(),occurredAt:new Date().toISOString()})
- await write('/service-requests',farmer.token,{plotId:'plot-local-001',standardId:'standard-local-001',scheduledDate:'2026-10-09'})
+ // 独立提供工单，避免全新库误依赖先运行 core.test.mjs。
+ const request=await write('/service-requests',farmer.token,{plotId:'plot-local-001',standardId:'standard-local-001',scheduledDate:'2026-10-09'})
+ await write('/service-requests/'+request.id+'/claim',provider.token,{},1)
  const ticket=await write('/help-tickets',farmer.token,{category:'字段对齐',description:'两端使用同一套数据字段'})
  await write('/help-tickets/'+ticket.id+'/reply',admin.token,{reply:'数据库字段已核对',status:'resolved'},1)
  await write('/identity-applications',farmer.token,{role:'buyer',subjectName:'对齐测试主体',address:'联调地址',reason:'只写测试申请，不授予身份'})

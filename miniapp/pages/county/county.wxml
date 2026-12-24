@@ -1,0 +1,133 @@
+<view class="page cy">
+ <block wx:if="{{stage==='blocked'}}">
+  <view class="title">请核对身份</view>
+  <view class="cy-info">{{error}}</view>
+  <button class="primary gap" bindtap="workspace">返回工作台</button>
+ </block>
+ <block wx:else>
+  <view class="cy-line"><image class="cy-mark" src="/assets/vi-mark.png" mode="aspectFit"/><view class="cy-grow">{{org}}<view class="cy-sub">{{center}}</view></view>
+   <button wx:if="{{stage==='list'}}" class="cy-link" bindtap="reload" disabled="{{busy}}">刷新</button>
+  </view>
+  <view class="title">{{stage==='form'?addTitle:stage==='confirm'?actionText:stage==='roster'?'报名与签到':title}}</view>
+  <view wx:if="{{view==='finance'}}" class="cy-tip">仅做资料对接。申请进度不代表授信或贷款审批结果，平台不办理放款或收付款。</view>
+  <block wx:if="{{stage==='list'}}">
+   <view class="cy-sub">{{hint}}</view>
+   <button wx:if="{{addTitle && loaded}}" class="primary gap" bindtap="add">{{addTitle}}</button>
+   <block wx:if="{{view==='rankings'}}">
+    <picker range="{{years}}" value="{{yearIndex}}" bindchange="year" disabled="{{busy}}"><view class="cy-line cy-year"><text>{{years[yearIndex]}} 年</text><text class="cy-sub">切换年度</text><view class="chevron"/></view></picker>
+    <block wx:if="{{loaded}}">
+     <view class="cy-tabs">
+      <button wx:for="{{boards}}" wx:key="kind" class="{{index===itemIndex?'active':''}}" wx:for-index="itemIndex" data-id="{{itemIndex}}" bindtap="board">{{item.title}}</button>
+     </view>
+     <view class="cy-card">
+      <view class="cy-sub">{{boards[index].hint}} · {{boards[index].unit}}</view>
+      <view wx:for="{{boards[index].rows}}" wx:key="rank" class="cy-rank">
+       <view class="cy-line"><text class="cy-no">{{item.rank}}</text><text class="cy-grow">{{item.label}}</text><text class="cy-num">{{item.value}}</text></view>
+       <view class="cy-scale"><view style="width:{{item.width}}%"/></view>
+      </view>
+      <view wx:if="{{!boards[index].rows.length}}" class="cy-empty">该年度此分类暂无记录</view>
+     </view>
+    </block>
+   </block>
+   <block wx:elif="{{loaded}}">
+    <view class="cy-line gap"><view class="cy-strong">{{view==='training'?'培训课程':admin?'本中心记录':partner?'本机构收件箱':'我的记录'}}</view><text class="cy-sub">共 {{total}} 条</text></view>
+    <button wx:for="{{list}}" wx:key="id" class="cy-card" bindtap="open" data-id="{{item.id}}">
+     <view class="cy-line"><view class="cy-strong">{{item.title}}</view><text class="cy-tag">{{item.label}}</text></view>
+     <view wx:if="{{view==='training'}}" class="cy-sub">{{item.stamp}} · {{item.location}}</view>
+     <view wx:else class="cy-sub">{{view==='finance' && !partner?item.partnerName:item.subject}} · {{item.stamp}}</view>
+     <view class="cy-line cy-foot">
+      <view wx:if="{{view==='training'}}">已报 {{item.enrolled}} / {{item.capacity}} <text class="cy-badge">{{item.mineText}}</text></view>
+      <view wx:elif="{{view==='finance'}}">意向 {{item.amount}} 元</view>
+      <view wx:else>查看报修详情</view>
+      <view class="chevron"/>
+     </view>
+    </button>
+    <view wx:if="{{!list.length}}" class="cy-empty">{{view==='training'?'暂无培训课程':'暂无办理记录'}}</view>
+   </block>
+   <view wx:if="{{page>1 || more}}" class="cy-line gap"><button class="secondary" disabled="{{page===1 || busy}}" bindtap="prev">上一页</button><text>{{page}}</text><button class="secondary" disabled="{{!more || busy}}" bindtap="next">下一页</button></view>
+   <view wx:if="{{busy}}" class="cy-empty">正在读取…</view>
+  </block>
+  <view wx:if="{{notice}}" class="cy-info good">{{notice}}</view>
+  <view wx:if="{{selected}}" class="cy-card">
+   <view class="cy-line"><view class="cy-strong">{{selected.title}}</view><text class="cy-tag">{{selected.label}}</text></view>
+   <block wx:if="{{view==='training'}}">
+    <view class="cy-sub">{{selected.stamp}} · 北京时间</view>
+    <view class="kv gap"><text>地点</text><text>{{selected.location}}</text></view>
+    <view class="kv"><text>已报名</text><text>{{selected.enrolled}} / {{selected.capacity}}</text></view>
+    <view class="kv"><text>已出席</text><text>{{selected.attended}}</text></view>
+    <view wx:if="{{selected.mineText}}" class="kv"><text>我的状态</text><text>{{selected.mineText}}</text></view>
+   </block>
+   <block wx:else>
+    <view class="cy-sub">{{selected.subject}} · {{selected.stamp}}</view>
+    <block wx:if="{{view==='finance'}}">
+     <view class="kv gap"><text>合作机构</text><text>{{selected.partnerName}}</text></view>
+     <view class="kv"><text>意向金额</text><text>{{selected.amount}} 元</text></view>
+    </block>
+    <view class="cy-sub gap">{{view==='repair'?'型号与故障':'资料说明'}}</view><view>{{selected.detail}}</view>
+    <view wx:if="{{selected.note}}" class="cy-tip">{{view==='finance'?'办理备注':'办理说明'}}　{{selected.note}}</view>
+   </block>
+  </view>
+  <block wx:if="{{stage==='detail'}}">
+   <button wx:for="{{actions}}" wx:key="id" data-id="{{item.id}}" bindtap="select" class="{{item.secondary?'secondary':'primary'}} gap">{{item.label}}</button>
+   <button class="cy-back" bindtap="back">返回列表</button>
+  </block>
+  <block wx:if="{{stage==='roster'}}">
+   <view wx:if="{{!busy && !error && !people.length}}" class="cy-empty">暂无报名</view>
+   <view wx:for="{{people}}" wx:key="id" class="cy-card"><view class="cy-line"><text class="cy-grow">{{item.subject}}</text><text wx:if="{{item.attended}}" class="cy-tag">已出席</text>
+    <button wx:elif="{{showAttend}}" class="cy-small" bindtap="attend" data-id="{{item.id}}">登记出席</button><text wx:else>已报名</text>
+   </view></view>
+   <view wx:if="{{rosterPage>1 || morePeople}}" class="cy-line gap"><button class="secondary" disabled="{{rosterPage===1 || busy}}" bindtap="rosterPrev">上一页</button><text>{{rosterPage}}</text><button class="secondary" disabled="{{!morePeople || busy}}" bindtap="rosterNext">下一页</button></view>
+   <button class="secondary gap" bindtap="rosterRefresh" disabled="{{busy}}">刷新名单</button>
+   <button class="cy-back" bindtap="back" disabled="{{busy}}">返回课程</button>
+  </block>
+  <block wx:if="{{stage==='form'}}">
+   <view class="cy-card">
+    <block wx:if="{{view==='training'}}">
+     <view class="label">课程名称</view><input class="input" value="{{form.title}}" placeholder="填写课程主题" maxlength="60" bindinput="edit" data-id="title" disabled="{{locked || busy}}"/>
+     <view class="label gap">上课地点</view><input class="input" value="{{form.location}}" placeholder="填写场地，勿填个人住址" maxlength="60" bindinput="edit" data-id="location" disabled="{{locked || busy}}"/>
+     <view class="label gap">开课时间（北京时间）</view>
+     <view class="cy-line">
+      <picker mode="date" start="{{today}}" bindchange="edit" data-id="date" disabled="{{busy || locked}}"><view class="input">{{form.date || '选择日期'}}</view></picker>
+      <picker mode="time" bindchange="edit" data-id="time" disabled="{{busy || locked}}"><view class="input">{{form.time || '选择时间'}}</view></picker>
+     </view>
+     <view class="label gap">报名名额（按主体）</view><input class="input" value="{{form.capacity}}" placeholder="1 至 1000" maxlength="4" type="number" bindinput="edit" data-id="capacity" disabled="{{busy || locked}}"/>
+    </block>
+    <block wx:else>
+     <block wx:if="{{view==='finance'}}">
+      <view class="label">接收资料的合作机构</view><picker range="{{partnerNames}}" bindchange="institution" disabled="{{busy || locked}}"><view class="input cy-line">{{form.partnerName || '请选择一家机构'}}<view class="chevron"/></view></picker>
+      <view class="label gap">融资用途</view><input class="input" placeholder="如采收季周转" maxlength="60" bindinput="edit" data-id="title" value="{{form.title}}" disabled="{{busy || locked}}"/>
+      <view class="label gap">意向金额（元）</view><input class="input" type="digit" placeholder="最多两位小数" maxlength="13" bindinput="edit" data-id="amount" value="{{form.amount}}" disabled="{{busy || locked}}"/>
+     </block>
+     <block wx:else>
+      <view class="label">设备类型</view><picker range="{{devices}}" bindchange="edit" data-id="title" disabled="{{busy || locked}}"><view class="input cy-line">{{form.title || '选择报修设备'}}<view class="chevron"/></view></picker>
+     </block>
+     <view class="label gap">{{view==='finance'?'资料说明':'型号与故障'}}</view>
+     <textarea class="textarea" placeholder="{{view==='finance'?'写明批号、交接单号或可提供的材料':'写明设备型号、发生时间与故障表现'}}" value="{{form.detail}}" maxlength="300" bindinput="edit" data-id="detail" disabled="{{busy || locked}}"/>
+     <view class="cy-sub">不要填写证件、卡号、联系方式或密码。</view>
+    </block>
+   </view>
+   <checkbox-group wx:if="{{view==='finance'}}" class="cy-card" bindchange="consent">
+    <label class="cy-auth"><checkbox value="ok" checked="{{form.consent}}" color="#284226" disabled="{{busy || locked || !form.partnerId}}"/><view>我授权将本次申请的主体名称、意向金额、用途和资料说明转交给{{form.partnerName || '选定的一家合作机构'}}，本中心可查看对接记录。</view></label>
+    <view class="cy-sub">撤回申请不会自动删除已经转交的资料。</view>
+   </checkbox-group>
+  </block>
+  <block wx:if="{{stage==='confirm'}}">
+   <block wx:if="{{view==='training'}}">
+    <view wx:if="{{person}}" class="cy-tip">确认「{{person.subject}}」实际到场后再登记。</view>
+    <view wx:elif="{{action==='close'}}" class="cy-tip">请先核对出席名单，结课后不能补登。</view>
+    <view wx:else class="cy-tip">请核对上课时间和地点。开课后不能更改报名状态。</view>
+   </block>
+   <block wx:else>
+    <view wx:if="{{view==='finance' && action==='cancel'}}" class="cy-tip">已转交的资料不会自动删除。确认撤回对接申请？</view>
+    <view class="label gap">办理说明{{action==='complete'||action==='reject'?'（必填）':'（可选）'}}</view>
+    <textarea class="textarea" value="{{form.note}}" maxlength="200" placeholder="不含个人信息，最多 200 字" bindinput="edit" data-id="note" disabled="{{busy || locked}}"/>
+   </block>
+  </block>
+  <view wx:if="{{error}}" class="cy-info">{{error}}</view>
+  <block wx:if="{{stage==='form'||stage==='confirm'}}">
+   <button wx:if="{{!conflict}}" class="primary gap" bindtap="save" disabled="{{busy}}">{{busy?'提交中…':locked?'重试原请求':stage==='confirm'?'确认'+actionText:view==='finance'?'授权并转交所选机构':addTitle}}</button>
+   <button wx:if="{{locked}}" class="secondary" bindtap="reload" disabled="{{busy}}">返回列表刷新</button>
+   <button wx:else class="secondary" bindtap="back" disabled="{{busy}}">暂不办理</button>
+  </block>
+ </block>
+</view>

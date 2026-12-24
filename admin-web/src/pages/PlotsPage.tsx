@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { Link } from 'react-router-dom'
 import { fuanCropOptions, getModuleRows } from '../api/mock'
+import { PlotFenceView } from '../field/PlotFenceView'
 import { PaginationBar } from '../components/PaginationBar'
 import { StatusChip } from '../components/StatusChip'
 import type { OperationRow } from '../types'
@@ -25,6 +26,7 @@ function harvestInfo(row: OperationRow) {
 }
 
 export function PlotsPage() {
+  const [fence,showFence] = useState(false)
   const [rows, setRows] = useState<OperationRow[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -119,8 +121,9 @@ export function PlotsPage() {
   const sortHeader = (key: SortKey, label: string) => <th><button className="sortable-head" aria-label={`${label}排序`} onClick={() => toggleSort(key)}>{label}<SortIcon column={key}/></button></th>
   const sortButton = (key: SortKey, label: string) => <button className="sortable-head" aria-label={`${label}排序`} onClick={() => toggleSort(key)}>{label}<SortIcon column={key}/></button>
 
+  if (fence) return <PlotFenceView back="返回地块核验" close={()=>showFence(false)}/>
   return <div className="plots-page">
-    <div className="page-heading"><div><h1>地块核验</h1><p>按所在地、面积和海拔筛选，并进入地块详情核验影像</p></div></div>
+    <div className="page-heading"><div><h1>地块核验</h1><p>按所在地、面积和海拔筛选，查看影像与定位信息。</p></div><button className="primary-inline" onClick={()=>showFence(true)}><MapPinned size={16}/>电子围栏</button></div>
     <section className="panel plot-filter-panel">
       <div className="plot-filter-primary">
         <div className="search-box"><Search size={17}/><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1) }} placeholder="搜索编号、所在地、地块或所有者"/></div>

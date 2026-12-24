@@ -1,0 +1,118 @@
+<view class="page sv-page">
+ <block wx:if="{{directory}}">
+  <image class="sv-mark" mode="aspectFit" src="/assets/mobile.png"/>
+  <view class="title">全部农事服务</view>
+  <view class="small muted">按当前身份展示可用的农事服务。</view>
+  <button wx:for="{{serviceMenu}}" wx:key="id" class="sv-row" bindtap="openService" data-id="{{item.id}}">
+   <image class="sv-icon" src="{{item.icon}}" mode="aspectFit"/>
+   <view class="row-copy"><view>{{item.title}}</view><view wx:if="{{item.sub}}" class="small muted">{{item.sub}}</view></view>
+   <view class="chevron"/>
+  </button>
+  <block wx:if="{{countyMenu.length}}">
+   <view class="xq-group"><text>县域配套服务</text></view>
+   <view class="xq-entries">
+    <button wx:for="{{countyMenu}}" wx:key="id" class="xq-entry" data-id="{{item.id}}" bindtap="openCounty">
+     <image class="xq-symbol" mode="aspectFit" src="{{item.icon}}"/>
+     <view class="xq-item-copy"><view>{{item.title}}</view><view class="xq-desc">{{item.sub}}</view></view>
+    </button>
+   </view>
+  </block>
+ </block>
+ <block wx:elif="{{denied}}"><view class="title">{{title}}</view><view class="error">{{error}}</view><button class="secondary" bindtap="workspace">进入工作台</button></block>
+ <block wx:else>
+  <view class="sv-bar"><text>{{org}}</text><button bindtap="refresh" disabled="{{busy}}">{{busy?'读取中…':'刷新'}}</button></view>
+  <view class="sv-hero {{view==='supply'?'sv-market':''}}">
+   <view class="sv-title">{{title}}</view>
+   <view class="sv-hint">{{hint}}</view>
+  </view>
+  <view class="note" wx:if="{{local}}">本机演示 · 仅用于体验，信息不会提交到服务中心。</view>
+  <view wx:if="{{notice}}" class="success">{{notice}}</view>
+  <view wx:if="{{error && !creating}}" class="error">{{error}}</view>
+  <block wx:if="{{view==='supply'}}">
+   <view class="sv-actions">
+    <button wx:if="{{publish}}" class="primary" bindtap="toggle" disabled="{{busy}}">{{creating?'返回列表':publish==='supply'?'发布供应':'发布求购'}}</button>
+    <button wx:if="{{delivery}}" class="secondary" data-id="delivery" bindtap="go">批次与交付单</button>
+   </view>
+   <view wx:if="{{creating}}" class="surface">
+    <text class="heading">{{publish==='supply'?'供应信息':'求购信息'}}</text>
+    <view class="small muted">品名和等级中请勿填写地址、联系方式等个人信息。</view>
+    <view class="sv-label">农产品名称</view><input class="input" data-key="product" bindinput="edit" value="{{form.product}}" maxlength="40" placeholder="例如 巨峰葡萄"/>
+    <view class="sv-label">等级 / 规格</view><input class="input" data-key="grade" bindinput="edit" value="{{form.grade}}" maxlength="40" placeholder="请说明分级口径"/>
+    <view class="sv-label">数量（kg）</view><input class="input" data-key="quantityKg" type="digit" bindinput="edit" value="{{form.quantityKg}}" placeholder="最多三位小数"/>
+    <view class="sv-label">单价（元 / kg，可选）</view><input class="input" data-key="price" type="digit" bindinput="edit" value="{{form.price}}" placeholder="留空表示面议"/>
+    <view class="sv-label">有效期</view><picker range="{{days}}" value="{{dayIndex}}" bindchange="day"><view class="input sv-bar">{{days[dayIndex]}}<view class="chevron"/></view></picker>
+    <view class="sv-label">联系方式（自愿公开）</view><input class="input" data-key="contact" bindinput="edit" value="{{form.contact}}" maxlength="80" placeholder="电话、微信号、邮箱，选填"/>
+    <view class="small muted gap">仅本中心有供销权限的人可见，到期或下架后隐藏。请填写已获授权的联系方式。</view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="primary gap" bindtap="submit" disabled="{{busy}}">核对并发布</button>
+   </view>
+   <block wx:else>
+    <view class="sv-tabs"><button wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" class="{{filter===item.id?'sv-active':''}}" bindtap="filter" disabled="{{busy}}">{{item.label}}</button></view>
+    <view wx:for="{{rows}}" wx:key="id" class="surface">
+     <view class="sv-bar"><text class="pill">{{item.kindLabel}}{{item.mine?' · 我发布的':''}}</text><text>{{item.statusLabel}}</text></view>
+     <view class="heading gap">{{item.product}} · {{item.grade}}</view>
+     <view class="sv-bar"><text>{{item.quantityKg}} kg</text><text>{{item.price}}</text></view>
+     <view class="small muted gap">有效期至 {{item.expiry}}</view>
+     <view wx:if="{{item.contact}}" class="sv-contact"><text selectable="{{true}}">联系 {{item.contact}}</text></view>
+     <button wx:if="{{item.withdraw}}" bindtap="withdraw" class="secondary" data-id="{{item.id}}" disabled="{{busy}}">下架信息</button>
+    </view>
+    <view class="empty muted" wx:if="{{!rows.length && !busy && !error}}">暂无相关信息。</view>
+    <view class="sv-actions" wx:if="{{total || number>1}}"><button class="secondary" bindtap="previous" disabled="{{busy || number===1}}">上一页</button><text class="small">{{number}} 页 · 共 {{total}} 条</text><button class="secondary" bindtap="next" disabled="{{busy || !hasNext}}">下一页</button></view>
+   </block>
+  </block>
+  <block wx:elif="{{view==='standards'}}">
+   <view class="surface">
+    <view class="sv-bar"><text class="heading">已核对 {{done}} / {{checks.length}}</text><button class="small" bindtap="reset">重新核对</button></view>
+    <view class="sv-line"><view class="sv-progress" style="width: {{done * 100 / checks.length}}%"/></view>
+    <button class="sv-row" wx:for="{{checks}}" wx:key="id" bindtap="tick" data-id="{{item.id}}">
+     <view class="sv-check {{item.done?'sv-done':''}}">{{item.done?'✓':''}}</view>
+     <view class="row-copy"><view>{{item.title}}</view><view class="small muted">{{item.note}}</view></view>
+    </button>
+    <view class="small muted gap">仅在此设备为当前身份保存勾选状态，不提交工单或验收结果。</view>
+   </view>
+   <view class="surface"><text class="heading">中心已发布的标准</text>
+    <view wx:for="{{standards}}" wx:key="id" class="gap"><view>{{item.operation}} · V{{item.revision}}</view><view class="small muted">{{item.criteria}}</view></view>
+    <view class="small muted" wx:if="{{!standards.length && !busy && !error}}">暂无可见的已发布标准。</view>
+   </view>
+  </block>
+  <block wx:elif="{{view==='dispatch'}}">
+   <button class="sv-row" data-id="requests" bindtap="go"><view class="row-copy"><text class="heading">{{local?'服务委托与接单':'服务需求'}}</text><view class="small muted">{{local?'登记需求，体验接单与验收':'发布需求或查看可接任务'}}</view></view><text wx:if="{{requests!==null}}">{{requests}} 条</text><view class="chevron"/></button>
+   <button class="sv-row" wx:if="{{!local}}" data-id="orders" bindtap="go"><view class="row-copy"><text class="heading">服务工单</text><view class="small muted">开工、完工与验收反馈</view></view><text wx:if="{{orders!==null}}">{{orders}} 条</text><view class="chevron"/></button>
+   <button class="sv-row" data-id="standards" bindtap="go"><view class="row-copy">农事作业标准</view><view class="chevron"/></button>
+  </block>
+  <block wx:else>
+   <button wx:if="{{local && view==='farm'}}" class="primary gap" data-id="farm" bindtap="go">浏览云农场和产品履历</button>
+   <input class="input gap" placeholder="搜索地块或作物" value="{{keyword}}" bindinput="search"/>
+   <view wx:if="{{partial}}" class="small muted gap">当前显示首 100 条可见地块或作业记录，完整记录请进入对应业务查看。</view>
+   <view class="surface" wx:if="{{chart.length}}">
+    <view class="sv-bar"><text>{{view==='crops'?'作物分布':'地块核验进度'}}</text><text>当前 {{plots.length}} 块</text></view>
+    <view wx:for="{{chart}}" wx:key="label" class="gap">
+     <view class="sv-bar"><text>{{item.label}}</text><text>{{item.count}} 块</text></view>
+     <view class="sv-line"><view class="sv-progress" style="width: {{item.width}}%"/></view>
+    </view>
+    <view class="small muted">按当前可见地块数计算，未包含其他主体或未登记地块。</view>
+   </view>
+   <view wx:for="{{plots}}" wx:key="id" class="surface">
+    <view class="sv-bar"><text class="sv-product">{{view==='crops'?item.crop:item.name}}</text><text class="pill">{{item.state}}</text></view>
+    <view class="gap">{{view==='crops'?item.name:item.crop}}{{item.hasArea?' · '+item.areaMu+' 亩':''}}</view>
+    <block wx:if="{{view==='factors'}}">
+     <button class="secondary" bindtap="devices" data-id="{{item.id}}" disabled="{{busy}}">{{activePlot===item.id?'收起设备':'查看农具与设备'}}</button>
+     <block wx:if="{{activePlot===item.id}}">
+      <view wx:for="{{trackers}}" wx:for-item="t" wx:key="deviceId" class="gap">
+       <view>{{t.toolName}} · {{t.enabled?'已启用':'已停用'}}</view>
+       <view class="small muted">{{t.deviceId}} · {{t.flowSensor?'已配流量计':'无流量计'}}</view>
+       <view class="small muted">标签电量 {{t.battery}} · 最近上报 {{t.last}}</view>
+      </view>
+      <view class="small muted gap" wx:if="{{!trackers.length}}">本地块暂无已登记设备。</view>
+     </block>
+    </block>
+    <view wx:else class="small muted gap">{{item.summary}}</view>
+   </view>
+   <view class="empty muted" wx:if="{{!plots.length && !busy && !error}}">暂无匹配的授权地块。</view>
+   <view class="sv-actions">
+    <button wx:if="{{canRecord}}" class="primary" data-id="records" bindtap="go">农事记录</button>
+    <button wx:if="{{canPlot}}" class="secondary" data-id="plots" bindtap="go">地块档案</button>
+   </view>
+  </block>
+ </block>
+</view>
